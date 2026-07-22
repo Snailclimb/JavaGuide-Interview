@@ -1,8 +1,12 @@
 ---
-title: 常见问题
+title: JavaGuide 面试突击版常见问题：PDF 获取、学习方法与项目贡献
+shortTitle: 常见问题
 description: JavaGuide面试突击版常见问题解答：介绍为什么要单独制作面试突击版、如何获取最新版本PDF、如何学习本项目以及如何参与贡献等常见问题。
 category: 走近项目
 icon: help
+sitemap:
+  changefreq: monthly
+  priority: 0.4
 head:
   - - meta
     - name: keywords

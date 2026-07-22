@@ -1,5 +1,3 @@
-[![JavaGuide官方知识星球](https://oss.javaguide.cn/xingqiu/xingqiu.png)](https://javaguide.cn/about-the-author/zhishixingqiu-two-years.html)
-
 ## 前言
 
 这是 **JavaGuide 面试突击版本**，只保留最常问的面试题，并对重点内容进行了 ⭐️ 标注。提供亮色和暗色两个主题，需要打印的朋友请选择亮色版本。
@@ -17,3 +15,5 @@
 本站所有面试题保持**年度系统性优化完善**，严格同步 Java 技术生态与招聘市场的最新动态，**确保内容时效性与前瞻性**。
 
 :::
+
+[![JavaGuide官方知识星球](https://oss.javaguide.cn/xingqiu/xingqiu.png)](https://javaguide.cn/about-the-author/zhishixingqiu-two-years.html)

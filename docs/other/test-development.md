@@ -1,10 +1,14 @@
 ---
-title: 测试开发常见面试题总结
+title: 测试开发面试题总结：测试用例、自动化测试、压测与 Bug 处理
+shortTitle: 测试开发常见面试题总结
 description: 测试开发高频面试题系统总结，覆盖测试开发基础、Bug处理与协作、测试用例设计、自动化测试、压力测试、白盒测试黑盒测试区别、端到端测试等实战问题与参考答案，适合冲击中大厂测开岗位的同学快速复盘与刷题。
 category: 测试开发
 tag:
   - 测试开发
   - 软件测试
+sitemap:
+  changefreq: monthly
+  priority: 0.6
 head:
   - - meta
     - name: keywords

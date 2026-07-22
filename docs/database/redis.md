@@ -1,9 +1,13 @@
 ---
-title: Redis常见面试题总结
+title: Redis 面试题总结：数据类型、持久化、缓存与集群
+shortTitle: Redis常见面试题总结
 description: 最新Redis面试题全解析：涵盖Redis事务原理、性能优化pipeline与Lua脚本、bigkey与hotkey处理、缓存穿透击穿雪崩应对方案、慢查询与内存碎片、Redis Sentinel哨兵与Cluster集群详解，助你高分通过后端面试。
 category: 数据库
 tag:
   - Redis
+sitemap:
+  changefreq: monthly
+  priority: 0.8
 head:
   - - meta
     - name: keywords
@@ -1704,4 +1708,3 @@ Bloom Filter 会使用一个较大的 bit 数组来保存所有的数据，数�
 7. ……
 
 <!-- @include: @article-footer.snippet.md -->
-

@@ -1,8 +1,12 @@
 ---
-title: 如何高效准备Java面试？
+title: 如何高效准备 Java 面试？简历、八股文与算法备战指南
+shortTitle: 如何高效准备Java面试？
 description: 如何高效准备Java面试：从求职导向学习、了解招聘时间、获取招聘信息、完善简历到技术面试准备的完整攻略，帮助程序员系统性地备战面试，少走弯路。
 category: 知识星球
 icon: path
+sitemap:
+  changefreq: monthly
+  priority: 0.7
 head:
   - - meta
     - name: keywords

@@ -1,8 +1,12 @@
 ---
-title: 面试太紧张怎么办？
+title: 面试紧张怎么办？程序员缓解紧张与面试复盘指南
+shortTitle: 面试太紧张怎么办？
 description: 面试太紧张怎么办：分享应对面试紧张情绪的实用技巧，包括调整心态、充分准备、模拟面试、遇到不会的问题如何处理，以及面试后复盘的方法。
 category: 面试准备
 icon: security-fill
+sitemap:
+  changefreq: monthly
+  priority: 0.5
 head:
   - - meta
     - name: keywords

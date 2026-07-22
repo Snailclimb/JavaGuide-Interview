@@ -1,9 +1,13 @@
 ---
-title: 操作系统常见面试题总结
+title: 操作系统面试题总结：进程线程、内存管理、文件系统与 I/O
+shortTitle: 操作系统常见面试题总结
 description: 最新操作系统高频面试题总结：用户态与内核态、系统调用、进程与线程区别、多线程同步、死锁预防与避免、虚拟内存分页分段对比、TLB快表、页面置换算法、文件系统、硬链接软链接、磁盘调度算法，一图一表速记，快速通关后端面试。
 category: 计算机基础
 tag:
   - 操作系统
+sitemap:
+  changefreq: monthly
+  priority: 0.8
 head:
   - - meta
     - name: keywords

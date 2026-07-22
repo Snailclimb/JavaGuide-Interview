@@ -1,9 +1,13 @@
 ---
-title: 数据结构常见面试题总结
+title: 数据结构面试题总结：数组、链表、树、图与堆
+shortTitle: 数据结构常见面试题总结
 description: 数据结构高频面试题总结：涵盖数组、链表、栈、队列等线性结构，图的邻接表与邻接矩阵、DFS/BFS遍历，红黑树、堆、树的遍历算法，布隆过滤器原理与应用，快速掌握大厂面试核心考点。
 category: 计算机基础
 tag:
   - 数据结构
+sitemap:
+  changefreq: monthly
+  priority: 0.7
 head:
   - - meta
     - name: keywords

@@ -1,8 +1,12 @@
 ---
-title: 校招没有实习经历怎么办？
+title: 校招没有实习经历怎么办？项目、简历与技术面试准备指南
+shortTitle: 校招没有实习经历怎么办？
 description: 校招没有实习经历怎么办：针对没有实习经验的应届生，详解如何通过补强项目经历、完善简历、准备技术面试三个方面来弥补，提升求职竞争力。
 category: 面试准备
 icon: experience
+sitemap:
+  changefreq: monthly
+  priority: 0.5
 head:
   - - meta
     - name: keywords

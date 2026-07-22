@@ -1,9 +1,13 @@
 ---
-title: Java集合常见面试题总结
+title: Java 集合面试题总结：List、Set、Queue、Map 与源码
+shortTitle: Java集合常见面试题总结
 description: 系统梳理Java集合框架常见知识点与高频面试题，覆盖List、Set、Queue、Map及其典型实现如ArrayList、LinkedList、HashSet、HashMap、ConcurrentHashMap、BlockingQueue等，并结合源码讲解扩容机制、时间复杂度、线程安全与fail-fast/fail-safe等关键细节。
 category: Java
 tag:
   - Java集合
+sitemap:
+  changefreq: monthly
+  priority: 0.8
 head:
   - - meta
     - name: keywords

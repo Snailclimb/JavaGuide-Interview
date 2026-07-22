@@ -1,9 +1,13 @@
 ---
 home: true
 icon: home
-title: 后端面试突击指南
+title: JavaGuide 面试突击版 - Java 后端面试指南
+description: JavaGuide 面试突击版：涵盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、计算机网络、操作系统等后端面试高频知识点，适合 Java 后端面试快速突击复习。
 heroImage: /logo.svg
 heroText: JavaGuide 面试突击版
+sitemap:
+  changefreq: weekly
+  priority: 1
 head:
   - - meta
     - name: keywords
@@ -43,12 +47,13 @@ footer: |-
   - [Java并发常见面试题总结](https://interview.javaguide.cn/java/java-concurrent.html)
   - [MySQL常见面试题总结](https://interview.javaguide.cn/database/mysql.html)
   - [Redis常见面试题总结](https://interview.javaguide.cn/database/redis.html)
+  - [高可用系统设计常见面试题总结](https://interview.javaguide.cn/high-availability/high-availability-system-interview-questions.html)
   - [计算机网络常见面试题总结](https://interview.javaguide.cn/cs-basics/network.html)
 
 
 ## 🚀 PDF 版本 & 面试交流群
 
-- 如果你更喜欢 **PDF**（比如通勤/离线阅读/打印学习），扫描下方二维码，后台回复“**PDF**”即可获取最新版（持续更新，详细介绍见：**[2026 最新后端面试 PDF 资料](./interview-preparation/pdf-interview-javaguide.md)**）。
+- 如果你更喜欢 **PDF**（比如通勤/离线阅读/打印学习），扫描下方二维码，后台回复“**PDF**”即可获取最新版（持续更新，详细介绍见：**[2026 最新后端面试 PDF 资料](https://javaguide.cn/interview-preparation/pdf-interview-javaguide.html)**）。
 - 如果你需要加入后端面试交流群，扫描下方二维码，后台回复“**微信**”即可加群。
 
 <img src="https://oss.javaguide.cn/github/javaguide/gongzhonghao-javaguide.png" alt="JavaGuide 公众号" style="zoom: 43%; display: block; margin: 0 auto;" />

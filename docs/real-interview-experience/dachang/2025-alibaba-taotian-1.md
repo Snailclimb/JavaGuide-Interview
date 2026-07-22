@@ -1,11 +1,15 @@
 ---
-title: 2025阿里淘天一面面经
+title: 2025 阿里淘天一面面经：Java 八股、SQL 优化与算法题
+shortTitle: 2025阿里淘天一面面经
 description: 2025年阿里淘天一面真实面经分享：涵盖阿里招聘流程、面试技巧、技术八股文如GET/POST区别、反射应用、SQL优化等高频面试题，以及在线编程考核内容，助你备战阿里面试。
 category: 真实面经
 tag:
   - 阿里
   - 淘天
   - 大厂面经
+sitemap:
+  changefreq: yearly
+  priority: 0.5
 head:
   - - meta
     - name: keywords

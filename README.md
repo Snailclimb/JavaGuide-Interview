@@ -28,6 +28,10 @@
 - [Spring和Spring Boot常见面试题总结](./docs/system-design/spring.md)
 - [设计模式常见面试题总结](./docs/system-design/design-pattern.md)
 
+## 高可用
+
+- [高可用系统设计常见面试题总结](./docs/high-availability/high-availability-system-interview-questions.md)
+
 ## 分布式系统
 
 - [分布式系统常见面试题总结](./docs/distributed-system/distributed-system.md)

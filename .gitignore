@@ -6,3 +6,5 @@
 /.vscode
 /dist
 *.bkp
+/.obsidian
+/.pnpm-store

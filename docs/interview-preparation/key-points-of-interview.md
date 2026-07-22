@@ -1,8 +1,12 @@
 ---
-title: Java后端面试重点总结
+title: Java 后端面试重点：Java、MySQL、Redis 与 Spring 复习顺序
+shortTitle: Java后端面试重点总结
 description: Java后端面试重点总结：系统梳理面试核心知识点优先级，包括Java基础、集合、并发、MySQL、Redis、Spring等必考内容，以及如何根据目标公司调整复习策略，高效准备八股文。
 category: 面试准备
 icon: star
+sitemap:
+  changefreq: monthly
+  priority: 0.7
 head:
   - - meta
     - name: keywords
@@ -12,7 +16,7 @@ head:
 <!-- @include: @small-advertisement.snippet.md -->
 
 ::: tip 友情提示
-本文节选自 **[《Java 面试指北》](../zhuanlan/java-mian-shi-zhi-bei.md)**。这是一份教你如何更高效地准备面试的专栏，内容和 JavaGuide 互补，涵盖常见八股文（系统设计、常见框架、分布式、高并发 ……）、优质面经等内容。
+本文节选自 **[《Java 面试指北》](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html)**。这是一份教你如何更高效地准备面试的专栏，内容和 JavaGuide 互补，涵盖常见八股文（系统设计、常见框架、分布式、高并发 ……）、优质面经等内容。
 :::
 
 ## Java 后端面试哪些知识点是重点？

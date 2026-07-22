@@ -21,6 +21,7 @@ export default sidebar({
         "java-roadmap",
         "project-experience-guide",
         "how-to-handle-interview-nerves",
+        "hr-interview-questions",
         "internship-experience",
       ],
     },
@@ -56,6 +57,13 @@ export default sidebar({
       collapsible: false,
       prefix: "system-design/",
       children: ["spring", "design-pattern"],
+    },
+    {
+      text: "高可用",
+      icon: "design",
+      collapsible: false,
+      prefix: "high-availability/",
+      children: ["high-availability-system-interview-questions"],
     },
     {
       text: "分布式系统",

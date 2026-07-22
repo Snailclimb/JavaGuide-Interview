@@ -1,8 +1,12 @@
 ---
-title: 程序员简历编写指南
+title: 程序员简历编写指南：简历模板、项目经历与技能描述
+shortTitle: 程序员简历编写指南
 description: 程序员简历编写指南：涵盖简历模板推荐、简历排版技巧、个人信息填写、求职意向、教育经历、专业技能描述、项目经历撰写等核心内容，助你写出一份高质量的技术简历。
 category: 面试准备
 icon: jianli
+sitemap:
+  changefreq: monthly
+  priority: 0.7
 head:
   - - meta
     - name: keywords

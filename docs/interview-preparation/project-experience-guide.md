@@ -1,8 +1,12 @@
 ---
-title: 项目经验指南
+title: 程序员项目经验指南：项目选择、实战提升与面试准备
+shortTitle: 项目经验指南
 description: 项目经验指南：针对应届生和程序员如何获取项目经验的完整指南，包括实战项目视频专栏、开源项目推荐、从头开始做项目、参加技术比赛等多种途径，以及如何优化项目让面试更有竞争力。
 category: 面试准备
 icon: project
+sitemap:
+  changefreq: monthly
+  priority: 0.6
 head:
   - - meta
     - name: keywords

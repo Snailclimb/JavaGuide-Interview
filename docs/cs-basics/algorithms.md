@@ -1,9 +1,13 @@
 ---
-title: 算法常见面试题总结
+title: 算法面试题总结：排序、动态规划、贪心与回溯
+shortTitle: 算法常见面试题总结
 description: 算法高频面试题总结：十大经典排序算法、字符串与链表高频LeetCode题、剑指Offer编程题、常见算法思想如动态规划、贪心、回溯等速览，附资源链接与推荐合集，快速通关算法面试。
 category: 计算机基础
 tag:
   - 算法
+sitemap:
+  changefreq: monthly
+  priority: 0.7
 head:
   - - meta
     - name: keywords
