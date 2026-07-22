@@ -50,13 +50,14 @@ JDK 1.8 和之前的版本略有不同，我们这里以 JDK 1.7 和 JDK 1.8 这
 
 - 堆
 - 方法区
-- 直接内存 (非运行时数据区的一部分)
+
+直接内存经常与上述区域一起讨论，但它不是《Java 虚拟机规范》定义的运行时数据区，也不应被当作规范中的“线程共享运行时数据区”。
 
 Java 虚拟机规范对于运行时数据区域的规定是相当宽松的。以堆为例：堆可以是连续空间，也可以不连续。堆的大小可以固定，也可以在运行时按需扩展 。虚拟机实现者可以使用任何垃圾回收算法管理堆，甚至完全不进行垃圾收集也是可以的。
 
 ### ⭐️哪个区域不会出现 OutOfMemoryError？
 
-程序计数器是唯一一个不会出现 `OutOfMemoryError` 的内存区域，它的生命周期随着线程的创建而创建，随着线程的结束而死亡。
+程序计数器是《Java 虚拟机规范》中唯一没有规定任何 `OutOfMemoryError` 情况的内存区域，它的生命周期随着线程的创建而创建，随着线程的结束而结束。规范只规定了这一结论，并未要求所有 JVM 都采用固定大小的具体表示。
 
 程序计数器是一块较小的内存空间，可以看作是当前线程所执行的字节码的行号指示器。字节码解释器工作时通过改变这个计数器的值来选取下一条需要执行的字节码指令，分支、循环、跳转、异常处理、线程恢复等功能都需要依赖这个计数器来完成。
 
@@ -78,7 +79,7 @@ Java 虚拟机规范对于运行时数据区域的规定是相当宽松的。以
 
 ### 程序运行中栈可能会出现什么错误？
 
-- **`StackOverFlowError`：** 如果栈的内存大小不允许动态扩展，那么当线程请求栈的深度超过当前 Java 虚拟机栈的最大深度的时候，就抛出 `StackOverFlowError` 错误。
+- **`StackOverflowError`：** 当线程请求的栈深度超过 JVM 允许的最大深度时，就会抛出 `StackOverflowError`，无限递归是常见原因。
 - **`OutOfMemoryError`：** 如果栈的内存大小可以动态扩展， 那么当虚拟机在动态扩展栈时无法申请到足够的内存空间，则抛出`OutOfMemoryError`异常。
 
 ![](https://oss.javaguide.cn/github/javaguide/java/jvm/%E3%80%8A%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3%E8%99%9A%E6%8B%9F%E6%9C%BA%E3%80%8B%E7%AC%AC%E4%B8%89%E7%89%88%E7%9A%84%E7%AC%AC2%E7%AB%A0-%E8%99%9A%E6%8B%9F%E6%9C%BA%E6%A0%88.png)
@@ -87,11 +88,11 @@ Java 虚拟机规范对于运行时数据区域的规定是相当宽松的。以
 
 Java 虚拟机所管理的内存中最大的一块，Java 堆是所有线程共享的一块内存区域，在虚拟机启动时创建。**此内存区域的唯一目的就是存放对象实例，几乎所有的对象实例以及数组都在这里分配内存。**
 
-Java 世界中“几乎”所有的对象都在堆中分配，但是，随着 JIT 编译器的发展与逃逸分析技术逐渐成熟，栈上分配、标量替换优化技术将会导致一些微妙的变化，所有的对象都分配到堆上也渐渐变得不那么“绝对”了。从 JDK 1.7 开始已经默认开启逃逸分析，如果某些方法中的对象引用没有被返回或者未被外面使用（也就是未逃逸出去），那么对象可以直接在栈上分配内存。
+Java 世界中“几乎”所有的对象都在堆中分配。不过，JIT 编译器可以基于逃逸分析进行标量替换，从而消除部分对象的实际分配。HotSpot 的这类优化不能简单表述为“对象直接在 Java 虚拟机栈上分配”。
 
 Java 堆是垃圾收集器管理的主要区域，因此也被称作 **GC 堆（Garbage Collected Heap）**。从垃圾回收的角度，由于现在收集器基本都采用分代垃圾收集算法，所以 Java 堆还可以细分为：新生代和老年代；再细致一点有：Eden、Survivor、Old 等空间。进一步划分的目的是更好地回收内存，或者更快地分配内存。
 
-在 JDK 7 版本及 JDK 7 版本之前，堆内存被通常分为下面三部分：
+在 JDK 7 及更早版本的 HotSpot 中，GC 通常按下面三部分介绍，其中永久代是方法区的实现，并不属于 Java 堆：
 
 1. 新生代内存(Young Generation)
 2. 老生代(Old Generation)
@@ -103,7 +104,7 @@ Java 堆是垃圾收集器管理的主要区域，因此也被称作 **GC 堆（
 
 **JDK 8 版本之后 PermGen(永久代) 已被 Metaspace(元空间) 取代，元空间使用的是本地内存。** （我会在方法区这部分内容详细介绍到）。
 
-大部分情况，对象都会首先在 Eden 区域分配，在一次新生代垃圾回收后，如果对象还存活，则会进入 S0 或者 S1，并且对象的年龄还会加 1(Eden 区->Survivor 区后对象的初始年龄变为 1)，当它的年龄增加到一定程度（默认为 15 岁），就会被晋升到老年代中。对象晋升到老年代的年龄阈值，可以通过参数 `-XX:MaxTenuringThreshold` 来设置。不过，设置的值应该在 0-15，否则会爆出以下错误：
+大部分情况下，对象会先在 Eden 区域分配。经典分代收集器进行一次新生代回收后，存活对象可能进入 Survivor 区并增加年龄；达到晋升阈值后进入老年代。该阈值受收集器、自适应策略和 `-XX:MaxTenuringThreshold` 共同影响，并非所有收集器的默认值都是 15。对于采用 4 位年龄字段的经典分代收集器，该参数上限是 15。
 
 ```bash
 MaxTenuringThreshold of 20 is invalid; must be between 0 and 15
@@ -123,11 +124,11 @@ MaxTenuringThreshold of 20 is invalid; must be between 0 and 15
 
 ![](https://oss.javaguide.cn/github/javaguide/java/jvm/20210425134508117.png)
 
-1、整个永久代有一个 JVM 本身设置的固定大小上限，无法进行调整（也就是受到 JVM 内存的限制），而元空间使用的是本地内存，受本机可用内存的限制，虽然元空间仍旧可能溢出，但是比原来出现的几率会更小。
+1、永久代的容量受 `-XX:MaxPermSize` 上限约束，这个上限可以配置；元空间改用本地内存，并可通过 `-XX:MaxMetaspaceSize` 限制。两者都可能溢出，实际风险取决于配置和类元数据的增长情况。
 
-> 当元空间溢出时会得到如下错误：`java.lang.OutOfMemoryError: MetaSpace`
+> 当元空间溢出时会得到如下错误：`java.lang.OutOfMemoryError: Metaspace`
 
-你可以使用 `-XX：MaxMetaspaceSize` 标志设置最大元空间大小，默认值为 unlimited，这意味着它只受系统内存的限制。`-XX：MetaspaceSize` 调整标志定义元空间的初始大小如果未指定此标志，则 Metaspace 将根据运行时的应用程序需求动态地重新调整大小。
+可以使用 `-XX:MaxMetaspaceSize` 设置最大元空间大小。若不设置，类元数据空间可继续增长，直到受到可用本地内存等条件限制。`-XX:MetaspaceSize` 不是元空间的初始容量，而是触发元数据 GC 的初始高水位阈值，之后 JVM 会动态调整该阈值。
 
 2、元空间里面存放的是类的元数据，这样加载多少类的元数据就不由 `MaxPermSize` 控制了, 而由系统的实际可用空间来控制，这样能加载的类就更多了。
 
@@ -149,11 +150,11 @@ JDK 1.8 之前永久代还没被彻底移除的时候通常通过下面这些参
 JDK 1.8 的时候，方法区（HotSpot 的永久代）被彻底移除了（JDK1.7 就已经开始了），取而代之是元空间，元空间使用的是本地内存。下面是一些常用参数：
 
 ```java
--XX:MetaspaceSize=N //设置 Metaspace 的初始（和最小大小）
+-XX:MetaspaceSize=N //设置触发元数据 GC 的初始高水位阈值，并非初始容量
 -XX:MaxMetaspaceSize=N //设置 Metaspace 的最大大小
 ```
 
-与永久代很大的不同就是，如果不指定大小的话，随着更多类的创建，虚拟机会耗尽所有可用的系统内存。
+与永久代很大的不同是，如果不指定 `MaxMetaspaceSize`，元空间没有由该参数设定的固定上限，持续的类元数据增长可能消耗大量本地内存。
 
 ### ⭐️字符串常量池的作用是？
 
@@ -168,7 +169,7 @@ String bb = "ab";
 System.out.println(aa==bb); // true
 ```
 
-HotSpot 虚拟机中字符串常量池的实现是 `src/hotspot/share/classfile/stringTable.cpp` ,`StringTable` 可以简单理解为一个固定大小的`HashTable` ，容量为 `StringTableSize`（可以通过 `-XX:StringTableSize` 参数来设置），保存的是字符串（key）和 字符串对象的引用（value）的映射关系，字符串对象的引用指向堆中的字符串对象。
+HotSpot 虚拟机中字符串常量池的实现可以在 `src/hotspot/share/classfile/stringTable.cpp` 中看到。现代 HotSpot 的本地 `StringTable` 使用并发哈希表，并通过弱句柄保存堆中的字符串对象，支持扩容、重哈希以及清理失效条目；`-XX:StringTableSize` 用于设置初始桶数量。因此，“固定长度数组 + 链表”的说法只适用于部分旧版实现，不能用于概括当前 HotSpot。
 
 JDK1.7 之前，字符串常量池存放在永久代。JDK1.7 字符串常量池和静态变量从永久代移动到了 Java 堆中。
 
@@ -182,11 +183,11 @@ JDK1.7 之前，字符串常量池存放在永久代。JDK1.7 字符串常量池
 
 ### 直接内存的作用是？
 
-直接内存是一种特殊的内存缓冲区，并不在 Java 堆或方法区中分配的，而是通过 JNI 的方式在本地内存上分配的。
+直接内存是一种特殊的内存缓冲区，并不在 Java 堆或方法区中分配，而是在本地内存中分配。具体分配机制属于 JVM 实现细节，并不等同于必须通过 JNI 分配。
 
 直接内存并不是虚拟机运行时数据区的一部分，也不是虚拟机规范中定义的内存区域，但是这部分内存也被频繁地使用。而且也可能导致 `OutOfMemoryError` 错误出现。
 
-JDK1.4 中新加入的 **NIO（Non-Blocking I/O，也被称为 New I/O）**，引入了一种基于**通道（Channel）**与**缓存区（Buffer）**的 I/O 方式，它可以直接使用 Native 函数库直接分配堆外内存，然后通过一个存储在 Java 堆中的 DirectByteBuffer 对象作为这块内存的引用进行操作。这样就能在一些场景中显著提高性能，因为**避免了在 Java 堆和 Native 堆之间来回复制数据**。
+JDK1.4 中新加入的 **NIO（New I/O）** 引入了基于**通道（Channel）**与**缓冲区（Buffer）**的 I/O 方式。直接字节缓冲区可以在 Java 堆外分配内容，并通过 Java 堆中的 `DirectByteBuffer` 对象进行操作。JVM 会尽力直接在这种缓冲区上执行本地 I/O，从而在某些场景中减少中间缓冲区的数据复制；NIO 中只有可选择通道与 Selector 等部分提供非阻塞 I/O 能力，不能把整个 NIO 展开为 Non-Blocking I/O。
 
 直接内存的分配不会受到 Java 堆的限制，但是，既然是内存就会受到本机总内存大小以及处理器寻址空间的限制。
 
@@ -199,9 +200,9 @@ JDK1.4 中新加入的 **NIO（Non-Blocking I/O，也被称为 New I/O）**，�
 JVM（HotSpot 虚拟机）中对象的创建过程主要分为以下五步：
 
 1. **类加载检查**：虚拟机执行 new 指令时，先检查常量池中对应类的符号引用是否已加载、解析和初始化，未完成则先执行类加载过程。
-2. **分配内存**：类加载通过后，根据类加载确定的对象大小从 Java 堆划分内存，分配方式有 “指针碰撞”（适用于堆内存规整，如 Serial/ParNew 收集器）和 “空闲列表”（适用于堆内存不规整，如 CMS 收集器）；为保证线程安全，采用 CAS + 失败重试或 TLAB（线程本地分配缓冲）机制。
+2. **分配内存**：类加载检查通过后，根据已确定的对象大小从 Java 堆划分内存。“指针碰撞”和“空闲列表”是两种便于理解的抽象方式，具体实现取决于 JVM、垃圾收集器和堆布局；现代收集器还可能按 Region、TLAB 等结构分配，不能只用 Serial/ParNew/CMS 的旧式对应关系概括。并发分配通常结合 TLAB、CAS 等机制保证安全。
 3. **初始化零值**：将分配的内存空间（除对象头外）初始化为零值，确保 Java 代码中未赋初始值的实例字段可直接使用对应类型的零值。
-4. **设置对象头**：在对象头中记录类元数据信息、哈希码、GC 分代年龄、锁状态等必要信息，具体设置依虚拟机运行状态（如是否启用偏向锁）而定。
+4. **设置对象头**：在对象头中记录类元数据信息、哈希码、GC 分代年龄、锁状态等必要信息。对象头布局与 JDK 版本和 JVM 配置有关；偏向线程 ID、偏向时间戳只适用于仍实现并启用偏向锁的旧版 HotSpot，偏向锁从 JDK 15 起默认禁用，相关实现后来又被移除。
 5. **执行 init 方法**：虚拟机视角下对象已创建，但需执行`<init>`方法按程序员定义完成初始化，最终生成可用对象。
 
 ### ⭐️对象访问定位的方式有哪些？
@@ -315,10 +316,11 @@ String strongReference = new String("abc");
 ```java
 // 软引用
 String str = new String("abc");
-SoftReference<String> softReference = new SoftReference<String>(str);
+SoftReference<String> softReference = new SoftReference<>(str);
+str = null; // 去除强引用
 ```
 
-如果内存空间足够，垃圾回收器就不会回收它，如果内存空间不足了，就会回收这些对象的内存。只要垃圾回收器没有回收它，该对象就可以被程序使用。软引用可用来实现内存敏感的高速缓存。
+软引用对象在内存压力较大时可能会被回收，但 JVM 不保证只在内存不足时才清理。强保证是：在抛出 `OutOfMemoryError` 之前，所有仅被软引用可达的对象都会被清理。软引用可用于实现内存敏感的缓存，但不能保证应用不会发生 OOM。
 
 软引用可以和一个引用队列（ReferenceQueue）联合使用，如果软引用所引用的对象被垃圾回收，JAVA 虚拟机就会把这个软引用加入到与之关联的引用队列中。
 
@@ -329,10 +331,10 @@ SoftReference<String> softReference = new SoftReference<String>(str);
 ```java
 String str = new String("abc");
 WeakReference<String> weakReference = new WeakReference<>(str);
-str = null; //str变成软引用，可以被收集
+str = null; // 去除强引用，对象变为弱可达
 ```
 
-弱引用与软引用的区别在于：只具有弱引用的对象拥有更短暂的生命周期。在垃圾回收器线程扫描它所管辖的内存区域的过程中，一旦发现了只具有弱引用的对象，不管当前内存空间足够与否，都会回收它的内存。不过，由于垃圾回收器是一个优先级很低的线程， 因此不一定会很快发现那些只具有弱引用的对象。
+弱引用与软引用的区别在于：垃圾回收器确定某个对象仅弱可达时，会原子地清除指向该对象的弱引用。不过，清除动作要等到垃圾回收发生时才会执行，因此不保证对象变为弱可达后会立刻被回收。
 
 弱引用可以和一个引用队列（ReferenceQueue）联合使用，如果弱引用所引用的对象被垃圾回收，Java 虚拟机就会把这个弱引用加入到与之关联的引用队列中。
 
@@ -349,9 +351,9 @@ PhantomReference pr = new PhantomReference(str, queue);
 
 **虚引用主要用来跟踪对象被垃圾回收的活动**。
 
-**虚引用与软引用和弱引用的一个区别在于：** 虚引用必须和引用队列（ReferenceQueue）联合使用。当垃圾回收器准备回收一个对象时，如果发现它还有虚引用，就会在回收对象的内存之前，把这个虚引用加入到与之关联的引用队列中。程序可以通过判断引用队列中是否已经加入了虚引用，来了解被引用的对象是否将要被垃圾回收。程序如果发现某个虚引用已经被加入到引用队列，那么就可以在所引用的对象的内存被回收之前采取必要的行动。
+**虚引用与软引用和弱引用的一个区别在于：** 虚引用通常与引用队列（`ReferenceQueue`）联合使用。垃圾回收器确定对象进入虚可达状态后，会清除相关虚引用，并在同一时间或稍后将注册了引用队列的虚引用入队。`PhantomReference.get()` 始终返回 `null`，程序不能通过虚引用重新取得对象；它主要用于在对象已无法再被访问后安排清理工作。
 
-特别注意，在程序设计中一般很少使用弱引用与虚引用，使用软引用的情况较多，这是因为**软引用可以加速 JVM 对垃圾内存的回收速度，可以维护系统的运行安全，防止内存溢出（OutOfMemory）等问题的产生**。
+特别注意，软引用主要用于实现内存敏感的缓存，但它不能保证系统不会发生 `OutOfMemoryError`；内存溢出还可能由堆外内存、元空间等资源耗尽引起。
 
 ### 如何判断一个类是无用的类？
 
@@ -407,7 +409,7 @@ PhantomReference pr = new PhantomReference(str, queue);
 
 #### 分代收集算法
 
-当前虚拟机的垃圾收集都采用分代收集算法，这种算法没有什么新的思想，只是根据对象存活周期的不同将内存分为几块。一般将 Java 堆分为新生代和老年代，这样我们就可以根据各个年代的特点选择合适的垃圾收集算法。
+经典的分代垃圾收集器会根据对象存活周期的不同将内存分为新生代和老年代，以便为不同区域选择合适的收集算法。垃圾收集器并非始终采用分代设计，例如早期 ZGC 就是非分代收集器。
 
 比如在新生代中，每次收集都会有大量对象死去，所以可以选择”标记-复制“算法，只需要付出少量对象的复制成本就可以完成每次垃圾收集。而老年代的对象存活几率是比较高的，而且没有额外的空间对它进行分配担保，所以我们必须选择“标记-清除”或“标记-整理”算法进行垃圾收集。
 
@@ -417,8 +419,12 @@ PhantomReference pr = new PhantomReference(str, queue);
 
 ### ⭐️JDK 1.8 的默认垃圾回收器是？JDK1.9 之后呢？
 
-- **JDK 1.8 默认垃圾回收器**：Parallel Scanvenge（新生代）+ Parallel Old（老年代）。 这个组合也被称为 Parallel GC 或 Throughput GC，侧重于吞吐量。
-- **JDK 1.9 及以后默认垃圾回收器**：G1 GC (Garbage-First Garbage Collector)。 G1 GC 是一个更现代化的垃圾回收器，旨在平衡吞吐量和停顿时间，尤其适用于堆内存较大的应用。
+Oracle/OpenJDK HotSpot 在典型 Server VM 环境中的默认选择是：
+
+- **JDK 8**：Parallel Scavenge（新生代）+ Parallel Old（老年代），也称 Parallel GC 或 Throughput GC，侧重吞吐量。
+- **JDK 9 及之后**：G1 GC（Garbage-First Garbage Collector），兼顾吞吐量和停顿时间。
+
+实际默认值还会受 JDK 发行版、平台和运行环境影响，面试或排查时应先说明版本，并可用 `java -XX:+PrintCommandLineFlags -version` 验证。
 
 ### ⭐️G1 垃圾回收的过程
 
@@ -449,13 +455,15 @@ ZGC 在 Java11 中引入，处于试验阶段。经过多个版本的迭代，�
 java -XX:+UseZGC className
 ```
 
-在 Java21 中，引入了分代 ZGC，暂停时间可以缩短到 1 毫秒以内。
+Java 21 引入了分代 ZGC；Java 23 起分代模式成为 ZGC 的默认模式，Java 24 又移除了非分代模式。停顿目标是低延迟，但不能承诺所有负载都固定低于 1 毫秒。
 
 你可以通过下面的参数启用分代 ZGC：
 
 ```bash
-java -XX:+UseZGC -XX:+ZGenerational className
+java -XX:+UseZGC className
 ```
+
+在 Java 21、22 中可额外使用 `-XX:+ZGenerational` 开启分代模式；该参数在 Java 24 中已经过时。
 
 关于 ZGC 收集器的详细介绍推荐看看这几篇文章：
 
@@ -481,7 +489,7 @@ java -XX:+UseZGC -XX:+ZGenerational className
 从上面的介绍可以看出：
 
 - `ClassLoader` 类使用委托模型来搜索类和资源。
-- 双亲委派模型要求除了顶层的启动类加载器外，其余的类加载器都应有自己的父类加载器。
+- 常见的类加载器会通过父加载器形成委派链；启动类加载器没有父加载器，并且在 Java API 中通常以 `null` 表示。自定义加载器也可以显式以启动类加载器作为父加载器。
 - `ClassLoader` 实例会在试图亲自查找类或资源之前，将搜索类或资源的任务委托给其父类加载器。
 
 下图展示的各种类加载器之间的层次关系被称为类加载器的“**双亲委派模型(Parents Delegation Model)**”。
@@ -524,24 +532,23 @@ Tomcat 的类加载器的层次结构如下：
 
 ![Tomcat 的类加载器的层次结构](https://oss.javaguide.cn/github/javaguide/java/jvm/tomcat-class-loader-parents-delegation-model.png)
 
-Tomcat 这四个自定义的类加载器对应的目录如下：
+现代 Tomcat 默认使用 `Bootstrap -> System -> Common -> WebappX` 层次：
 
-- `CommonClassLoader`对应`<Tomcat>/common/*`
-- `CatalinaClassLoader`对应`<Tomcat >/server/*`
-- `SharedClassLoader`对应 `<Tomcat >/shared/*`
-- `WebAppClassloader`对应 `<Tomcat >/webapps/<app>/WEB-INF/*`
+- `Common` 的搜索位置由 `$CATALINA_BASE/conf/catalina.properties` 中的 `common.loader` 配置，默认主要包括 `$CATALINA_BASE/lib` 和 `$CATALINA_HOME/lib`。
+- 每个 `WebappX` 加载器负责相应 Web 应用的 `/WEB-INF/classes` 和 `/WEB-INF/lib/*.jar`。
+- `Server` 和 `Shared` 加载器默认并未定义；只有配置 `server.loader` 或 `shared.loader` 后才会出现在更复杂的层次中。
 
 从图中的委派关系中可以看出：
 
-- `CommonClassLoader`作为 `CatalinaClassLoader` 和 `SharedClassLoader` 的父加载器。`CommonClassLoader` 能加载的类都可以被 `CatalinaClassLoader` 和 `SharedClassLoader` 使用。因此，`CommonClassLoader` 是为了实现公共类库（可以被所有 Web 应用和 Tomcat 内部组件使用的类库）的共享和隔离。
-- `CatalinaClassLoader` 和 `SharedClassLoader` 能加载的类则与对方相互隔离。`CatalinaClassLoader` 用于加载 Tomcat 自身的类，为了隔离 Tomcat 本身的类和 Web 应用的类。`SharedClassLoader` 作为 `WebAppClassLoader` 的父加载器，专门来加载 Web 应用之间共享的类比如 Spring、Mybatis。
+- `Common` 加载器可见的类可以由 Tomcat 内部组件和所有 Web 应用共享。
+- 如果显式配置，`Server` 只对 Tomcat 内部可见，`Shared` 则对所有 Web 应用可见。默认配置没有这两个加载器，Web 应用加载器直接以 `Common` 为父加载器。
 - 每个 Web 应用都会创建一个单独的 `WebAppClassLoader`，并在启动 Web 应用的线程里设置线程线程上下文类加载器为 `WebAppClassLoader`。各个 `WebAppClassLoader` 实例之间相互隔离，进而实现 Web 应用之间的类隔。
 
 单纯依靠自定义类加载器没办法满足某些场景的要求，例如，有些情况下，高层的类加载器需要加载低层的加载器才能加载的类。
 
-比如，SPI 中，SPI 的接口（如 `java.sql.Driver`）是由 Java 核心库提供的，由`BootstrapClassLoader` 加载。而 SPI 的实现（如`com.mysql.cj.jdbc.Driver`）是由第三方供应商提供的，它们是由应用程序类加载器或者自定义类加载器来加载的。默认情况下，一个类及其依赖类由同一个类加载器加载。所以，加载 SPI 的接口的类加载器（`BootstrapClassLoader`）也会用来加载 SPI 的实现。按照双亲委派模型，`BootstrapClassLoader` 是无法找到 SPI 的实现类的，因为它无法委托给子类加载器去尝试加载。
+比如，SPI 的接口（如 `java.sql.Driver`）由平台类库提供，而实现（如 `com.mysql.cj.jdbc.Driver`）由应用或第三方依赖提供。JDK 8 中 `java.sql.Driver` 由启动类加载器加载；JDK 9 模块化后，`java.sql` 模块通常由平台类加载器加载。无论哪种版本，定义接口的上层加载器都不能沿双亲委派链反向请求应用加载器，因此需要 `ServiceLoader` 配合线程上下文类加载器等机制发现实现。
 
-再比如，假设我们的项目中有 Spring 的 jar 包，由于其是 Web 应用之间共享的，因此会由 `SharedClassLoader` 加载（Web 服务器是 Tomcat）。我们项目中有一些用到了 Spring 的业务类，比如实现了 Spring 提供的接口、用到了 Spring 提供的注解。所以，加载 Spring 的类加载器（也就是 `SharedClassLoader`）也会用来加载这些业务类。但是业务类在 Web 应用目录下，不在 `SharedClassLoader` 的加载路径下，所以 `SharedClassLoader` 无法找到业务类，也就无法加载它们。
+再比如，假设 Tomcat 显式配置了 `Shared` 加载器，并由它加载 Web 应用共享的 Spring 依赖；业务类则位于各应用自己的目录，只对相应的 `WebAppClassLoader` 可见。此时，定义 Spring 类的上层加载器无法直接找到业务类。
 
 如何解决这个问题呢？ 这个时候就需要用到 **线程上下文类加载器（`ThreadContextClassLoader`）** 了。
 
@@ -563,14 +570,14 @@ cl = Thread.currentThread().getContextClassLoader();
 
 ### 你知道哪些 Java 性能优化和问题排查工具？
 
-JDK 自带的可视化分析工具：
+常用的可视化分析工具：
 
 - **JConsole** ：基于 JMX 的可视化监视、管理工具，可以用于查看应用程序的运行概况、内存、线程、类、VM 概括、MBean 等信息。
-- **VisualVM**：基于 NetBeans 平台开发，具备了插件扩展功能的特性。利用它不仅能够监控服务的 CPU、内存、线程、类等信息，还可以捕获有关 JVM 软件实例的数据，并将该数据保存到本地系统，以供后期查看或与其他用户共享。根据《深入理解 Java 虚拟机》介绍：“VisualVM 的性能分析功能甚至比起 JProfiler、YourKit 等专业且收费的 Profiling 工具都不会逊色多少，而且 VisualVM 还有一个很大的优点：不需要被监视的程序基于特殊 Agent 运行，因此他对应用程序的实际性能的影响很小，使得他可以直接应用在生产环境中。这个优点是 JProfiler、YourKit 等工具无法与之媲美的”。
+- **VisualVM**：可以监控 CPU、内存、线程和类等信息，并支持插件扩展。它曾随部分 JDK 6～8 发行版提供，但现代 JDK 通常不再捆绑，需要单独下载安装；能否直接连接生产 JVM 还取决于进程权限、JMX 配置和网络环境。
 
 JDK 自带的命令行工具：
 
-- **`jps`** (JVM Process Status）: 类似 UNIX 的 `ps` 命令。用于查看所有 Java 进程的启动类、传入参数和 Java 虚拟机参数等信息；
+- **`jps`** (JVM Process Status）: 类似 UNIX 的 `ps` 命令，用于列出当前用户有权访问且该工具能够发现的 JVM 进程，并不保证枚举系统中的所有 Java 进程；
 - **`jstat`**（JVM Statistics Monitoring Tool）: 用于收集 HotSpot 虚拟机各方面的运行数据;
 - **`jinfo`** (Configuration Info for Java) : Configuration Info for Java,显示虚拟机配置信息;
 - **`jmap`** (Memory Map for Java) : 生成堆转储快照;
@@ -615,7 +622,7 @@ ps -ef | grep java
 1. **`-Xms`** ：设置 JVM 初始堆内存大小（如`-Xms512m`表示初始堆为 512MB）。
 2. **`-Xmx`** ：设置 JVM 最大堆内存大小（如`-Xmx1g`表示最大堆为 1GB）。
 
-在生产环境中，强烈建议将 `-Xms` 和 `-Xmx` 设置为相同的值。这样做可以避免 JVM 在运行时根据负载情况动态地收缩和扩展堆内存，这个过程会引发不必要的 Full GC 和性能抖动，从而提高服务的稳定性和响应速度。
+对内存预算明确、长期稳定运行的服务，通常会把 `-Xms` 和 `-Xmx` 设置为相同值，以减少运行期堆扩缩容带来的额外开销和延迟波动。但这不是所有场景的强制规则：容器弹性、短生命周期任务或多实例共享宿主机时仍要结合实际内存限制和压测结果决定，也不能简单断言堆扩缩容必然触发 Full GC。
 
 **新生代与老年代**：
 
@@ -628,11 +635,15 @@ ps -ef | grep java
 1. **`-XX:+HeapDumpOnOutOfMemoryError`** ：当发生`OutOfMemoryError`（OOM）时，自动生成堆转储文件（`.hprof`），记录堆内存对象状态。
 2. **`-XX:HeapDumpPath`** ：指定 OOM 时堆转储文件的保存路径（如`-XX:HeapDumpPath=/logs/heapdump.hprof`），默认生成在程序运行目录。
 
+需要注意，`-XX:+HeapDumpOnOutOfMemoryError` 生成的是 Java 堆转储，主要用于 Java 堆耗尽等能生成堆快照的 OOME 场景；并非所有类型的 `OutOfMemoryError` 都一定能得到有意义的 Heap Dump。
+
+GC 日志参数也要区分版本：JDK 8 常用 `-Xloggc`、`-XX:+PrintGCDetails` 等传统参数；JDK 9 及之后应使用统一日志框架，例如 `-Xlog:gc*:file=/path/to/gc.log:time,uptime,level,tags`。旧参数并非都能继续使用，应以目标 JDK 的 `java -Xlog:help` 为准。
+
 最重要的 JVM 参数可以参考这篇文章：[最重要的 JVM 参数总结](https://javaguide.cn/java/jvm/jvm-parameters-intro.html)。
 
 ### 如何检测死锁？
 
-- 使用`jmap`、`jstack`等命令查看 JVM 线程栈和堆内存的情况。如果有死锁，`jstack` 的输出中通常会有 `Found one Java-level deadlock:`的字样，后面会跟着死锁相关的线程信息。另外，实际项目中还可以搭配使用`top`、`df`、`free`等命令查看操作系统的基本情况，出现死锁可能会导致 CPU、内存等资源消耗过高。
+- 使用 `jstack <pid>` 或 `jcmd <pid> Thread.print` 获取线程转储。如果检测到 Java 级死锁，输出中通常会有 `Found one Java-level deadlock:` 等提示和相关线程信息。`jmap` 面向堆与类加载器信息，不是诊断死锁的主要工具。
 - 采用 VisualVM、JConsole 等工具进行排查。
 
 这里以 JConsole 工具为例进行演示。
@@ -662,7 +673,7 @@ Heap Dump（堆转储文件）是 Java 虚拟机（JVM）在某个特定时间�
 - **对象实例**：每个对象的数据。
 - **类信息**：对象的类名、父类、静态字段等。
 - **引用关系**：对象之间复杂的引用链，即谁持有了谁。
-- **线程信息**：堆栈信息，特别是与 GC Roots 相关的线程栈。
+- **与 GC Roots 相关的引用信息**：例如线程栈中的局部变量对堆对象的引用。Heap Dump 不是完整的线程转储；排查线程状态、锁和死锁应另取 Thread Dump。
 
 简单来说，Heap Dump 就是 Java 进程在某一刻的“内存 X 光片”，是诊断内存问题的最核心、最权威的依据。
 
@@ -682,9 +693,9 @@ Heap Dump（堆转储文件）是 Java 虚拟机（JVM）在某个特定时间�
 
 当应用出现内存疑似异常（如内存持续升高、GC 频繁）但未崩溃时，可以手动生成快照进行分析。
 
-1. **jmap** ：JDK 自带的命令行工具，专门用于生成堆快照。使用示例：`jmap -dump:format=b,file=heapdump.hprof <pid>`。在执行时会触发 STW ，导致 Java 进程短暂停顿，对生产环境有一定影响。在高版本 JDK 中已不推荐直接使用。
-2. **jcmd** ：JDK 7 之后引入的多功能命令行工具，功能比 jmap 更强大一些，可用来替代 jmap，侵入性更小。使用示例：`jcmd <pid> GC.heap_dump /path/to/heapdump.hprof`。
-3. **Arthas**：阿里巴巴开源的 Java 诊断神器，对应用无侵入，功能强大，可在不重启服务的情况下动态分析。使用示例：`heapdump /tmp/heapdump.hprof`。
+1. **jmap** ：JDK 自带的命令行工具，可生成堆快照。使用示例：`jmap -dump:format=b,file=heapdump.hprof <pid>`。附加目标进程并遍历堆可能造成明显停顿，高版本 JDK 通常优先考虑 `jcmd`。
+2. **jcmd** ：JDK 7 之后引入的多功能命令行工具，使用示例：`jcmd <pid> GC.heap_dump /path/to/heapdump.hprof`。生成完整堆转储本身仍可能触发停顿和较大的磁盘 I/O，不能笼统视为“无侵入”。
+3. **Arthas**：可以在不重启服务的情况下触发堆转储，使用示例：`heapdump /tmp/heapdump.hprof`；底层生成快照同样会给目标进程带来停顿和资源开销。
 4. **可视化工具**：如 JVisualVM、JProfiler、YourKit 等，都提供了图形化界面，点击按钮即可生成 Heap Dump 文件，并能直接进行分析，非常方便。
 
 ### 遇到 OutOfMemoryError 怎么排查解决？

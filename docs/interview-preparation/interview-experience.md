@@ -1,7 +1,7 @@
 ---
 title: Java 后端优质面经汇总：校招、社招与大厂面试（付费）
 shortTitle: 优质面经汇总(付费)
-description: 优质Java后端面经汇总：精选15+篇高质量Java后端面经，涵盖校招社招、大厂中小厂，帮助你了解真实面试流程和常见问题，为面试做好充分准备。
+description: 优质Java后端面经汇总：精选30+篇高质量Java后端面经，涵盖校招社招、大厂中小厂，帮助你了解真实面试流程和常见问题，为面试做好充分准备。
 category: 知识星球
 icon: experience
 sitemap:
@@ -15,7 +15,7 @@ head:
 
 古人云:“**他山之石，可以攻玉**” 。善于学习借鉴别人的面试的成功经验或者失败的教训，可以让自己少走许多弯路。
 
-在 **[《Java 面试指北》](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html)** 的 **「面经篇」** ，我分享了 15+ 篇高质量的 Java 后端面经，有校招的，也有社招的，有大厂的，也有中小厂的。
+在 **[《Java 面试指北》](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html)** 的 **「面经篇」** ，我分享了 30+ 篇高质量的 Java 后端面经，有校招的，也有社招的，有大厂的，也有中小厂的。
 
 如果你是非科班的同学，也能在这些文章中找到对应的非科班的同学写的面经。
 

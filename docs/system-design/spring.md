@@ -139,13 +139,13 @@ public OneService getService(status) {
 
 ### 注入 Bean 的注解有哪些？
 
-Spring 内置的 `@Autowired` 以及 JDK 内置的 `@Resource` 和 `@Inject` 都可以用于注入 Bean。
+Spring 提供的 `@Autowired`，以及 Jakarta 规范提供的 `@Resource` 和 `@Inject`，都可以用于注入 Bean。
 
-| Annotation   | Package                            | Source       |
-| ------------ | ---------------------------------- | ------------ |
-| `@Autowired` | `org.springframework.bean.factory` | Spring 2.5+  |
-| `@Resource`  | `javax.annotation`                 | Java JSR-250 |
-| `@Inject`    | `javax.inject`                     | Java JSR-330 |
+| Annotation   | Package                                        | Source                                 |
+| ------------ | ---------------------------------------------- | -------------------------------------- |
+| `@Autowired` | `org.springframework.beans.factory.annotation` | Spring 2.5+                            |
+| `@Resource`  | `jakarta.annotation`（Spring 6+）              | Jakarta Annotations / JSR-250          |
+| `@Inject`    | `jakarta.inject`（Spring 6+）                  | Jakarta Dependency Injection / JSR-330 |
 
 `@Autowired` 和`@Resource`使用的比较多一些。
 
@@ -184,7 +184,9 @@ private SmsService smsService;
 
 实际开发实践中，我们还是建议通过 `@Qualifier` 注解来显式指定名称而不是依赖变量的名称。
 
-`@Resource`属于 JDK 提供的注解，默认注入逻辑为**先按名称（byName）匹配，若存在多个同类型 Bean，则再尝试按类型（byType）筛选**。
+`@Resource` 源自 JSR-250 规范。在 JDK 6 到 JDK 10 中，`javax.annotation.Resource` 曾随 JDK 提供；从 JDK 11 开始需要单独引入 API 依赖。Spring 5/Java EE 8 项目通常使用 `javax.annotation-api`，Spring 6/Jakarta EE 9+ 项目使用 `jakarta.annotation-api`。
+
+Spring 处理无参数 `@Resource` 时，先按字段名或属性名查找；未找到同名 Bean 才回退到按类型匹配。按类型找到多个候选 Bean 时不会继续“筛选”，而会因不唯一抛出异常。
 
 `@Resource` 有两个比较重要且日常开发常用的属性：`name`（名称）、`type`（类型）。
 
@@ -211,7 +213,7 @@ private SmsService smsService;
 
 **简单总结一下**：
 
-- `@Autowired` 是 Spring 提供的注解，`@Resource` 是 JDK 提供的注解。
+- `@Autowired` 是 Spring 提供的注解，`@Resource` 是 Jakarta Annotations/JSR-250 规范提供的注解。
 - `Autowired` 默认的注入方式为`byType`（根据类型进行匹配），`@Resource`默认注入方式为 `byName`（根据名称进行匹配）。
 - 当一个接口存在多个实现类的情况下，`@Autowired` 和`@Resource`都需要通过名称才能正确匹配到对应的 Bean。`Autowired` 可以通过 `@Qualifier` 注解来显式指定名称，`@Resource`可以通过 `name` 属性来显式指定名称。
 - `@Autowired` 支持在构造函数、方法、字段和参数上使用。`@Resource` 主要用于字段和方法上的注入，不支持在构造函数或参数上使用。
@@ -325,7 +327,7 @@ Spring 框架中的 Bean 是否线程安全，取决于其作用域和状态。
 
 我们这里以最常用的两种作用域 prototype 和 singleton 为例介绍。几乎所有场景的 Bean 作用域都是使用默认的 singleton ，重点关注 singleton 作用域即可。
 
-prototype 作用域下，每次获取都会创建一个新的 bean 实例，不存在资源竞争问题，所以不存在线程安全问题。singleton 作用域下，IoC 容器中只有唯一的 bean 实例，可能会存在资源竞争问题（取决于 Bean 是否有状态）。如果这个 bean 是有状态的话，那就存在线程安全问题（有状态 Bean 是指包含可变的成员变量的对象）。
+prototype 作用域只保证每次向容器获取时创建新实例，不提供线程安全保证：调用方若把同一个 prototype 实例共享给多个线程，仍可能发生竞争。singleton Bean 在容器中共享，更容易暴露可变状态问题；Bean 是否线程安全最终取决于自身状态、依赖对象和访问方式，而不能只看作用域。
 
 有状态 Bean 示例：
 
@@ -392,8 +394,8 @@ public class UserThreadLocal {
 
 ### ⭐️Bean 的生命周期了解么?
 
-1. **创建 Bean 的实例**：Bean 容器首先会找到配置文件中的 Bean 定义，然后使用 Java 反射 API 来创建 Bean 的实例。
-2. **Bean 属性赋值/填充**：为 Bean 设置相关属性和依赖，例如`@Autowired` 等注解注入的对象、`@Value` 注入的值、`setter`方法或构造函数注入依赖和值、`@Resource`注入的各种资源。
+1. **创建 Bean 的实例**：Bean 容器找到 BeanDefinition 后，选用构造器、静态/实例工厂方法或 Supplier 等实例化策略；反射是常见手段，但不是唯一方式。
+2. **Bean 属性赋值/填充**：为已经实例化的 Bean 设置属性和依赖，例如处理字段或 Setter 方法上的 `@Autowired`、`@Value`、`@Resource`。构造器注入发生在实例化阶段，不属于实例创建后的属性填充。
 3. **Bean 初始化**：
    - 如果 Bean 实现了 `BeanNameAware` 接口，调用 `setBeanName()`方法，传入 Bean 的名字。
    - 如果 Bean 实现了 `BeanClassLoaderAware` 接口，调用 `setBeanClassLoader()`方法，传入 `ClassLoader`对象的实例。
@@ -482,7 +484,7 @@ public interface InitializingBean {
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-    <bean id="demo" class="com.chaycao.Demo" init-method="init()"/>
+    <bean id="demo" class="com.chaycao.Demo" init-method="init"/>
 
 </beans>
 ```
@@ -503,7 +505,7 @@ public interface InitializingBean {
 
 AOP(Aspect-Oriented Programming:面向切面编程)能够将那些与业务无关，却为业务模块所共同调用的逻辑或责任（例如事务处理、日志管理、权限控制等）封装起来，便于减少系统的重复代码，降低模块间的耦合度，并有利于未来的可拓展性和可维护性。
 
-Spring AOP 就是基于动态代理的，如果要代理的对象，实现了某个接口，那么 Spring AOP 会使用 **JDK Proxy**，去创建代理对象，而对于没有实现接口的对象，就无法使用 JDK Proxy 去进行代理了，这时候 Spring AOP 会使用 **Cglib** 生成一个被代理对象的子类来作为代理，如下图所示：
+Spring AOP 基于运行时代理。未强制使用类代理且目标对象存在合适接口时，通常可使用 **JDK 动态代理**；没有接口或配置了 `proxyTargetClass=true` 时使用 **CGLIB** 子类代理。Spring Boot 2.0+ 的 AOP 自动配置默认偏向 CGLIB 类代理；Spring Boot 2.0 之前即使默认属性偏向 JDK 代理，没有可用接口时 Spring 也会回退到 CGLIB，而不是仅因未实现接口就报错。`final` 类不能被 CGLIB 继承，`final`/`private` 方法也不能被这种代理增强。
 
 ![SpringAOPProcess](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/230ae587a322d6e4d09510161987d346.jpeg)
 
@@ -525,7 +527,7 @@ AOP 切面编程涉及到的一些专业术语：
 
 | 特性           | Spring AOP                                               | AspectJ                                    |
 | -------------- | -------------------------------------------------------- | ------------------------------------------ |
-| **增强方式**   | 运行时增强（基于动态代理）                               | 编译时增强、类加载时增强（直接操作字节码） |
+| **增强方式**   | 运行时增强（基于动态代理）                               | 编译时、后编译或类加载时织入（操作字节码） |
 | **切入点支持** | 方法级（Spring Bean 范围内，不支持 final 和 staic 方法） | 方法级、字段、构造器、静态方法等           |
 | **性能**       | 运行时依赖代理，有一定开销，切面多时性能较低             | 运行时无代理开销，性能更高                 |
 | **复杂性**     | 简单，易用，适合大多数场景                               | 功能强大，但相对复杂                       |
@@ -678,7 +680,7 @@ public class GlobalExceptionHandler {
 }
 ```
 
-这种异常处理方式下，会给所有或者指定的 `Controller` 织入异常处理的逻辑（AOP），当 `Controller` 中的方法抛出异常的时候，由被`@ExceptionHandler` 注解修饰的方法进行处理。
+这种异常处理方式不会给 `Controller` 创建 AOP 代理。`Controller` 方法抛出异常后，Spring MVC 会通过 `HandlerExceptionResolver` 处理链查找能处理该异常的 `@ExceptionHandler` 方法。
 
 `ExceptionHandlerMethodResolver` 中 `getMappedMethod` 方法决定了异常具体被哪个被 `@ExceptionHandler` 注解修饰的方法处理异常。
 
@@ -715,7 +717,6 @@ public class GlobalExceptionHandler {
 - **代理设计模式** : Spring AOP 功能的实现。
 - **单例设计模式** : Spring 中的 Bean 默认都是单例的。
 - **模板方法模式** : Spring 中 `jdbcTemplate`、`hibernateTemplate` 等以 Template 结尾的对数据库操作的类，它们就使用到了模板模式。
-- **包装器设计模式** : 我们的项目需要连接多个数据库，而且不同的客户在每次访问中根据需要会去访问不同的数据库。这种模式让我们可以根据客户的需求能够动态切换不同的数据源。
 - **观察者模式:** Spring 事件驱动模型就是观察者模式很经典的一个应用。
 - **适配器模式** : Spring AOP 的增强或通知(Advice)使用到了适配器模式、spring MVC 中也是用到了适配器模式适配`Controller`。
 - ……
@@ -750,7 +751,7 @@ public class CircularDependencyA {
 }
 ```
 
-Spring 框架通过使用三级缓存来解决这个问题，确保即使在循环依赖的情况下也能正确创建 Bean。
+Spring 框架可以通过三级缓存解决部分单例 Bean 的 Setter/字段注入循环依赖。构造器循环依赖、prototype Bean 循环依赖等场景不能依靠该机制解决；即使容器能解决，也不代表这种设计值得保留。
 
 Spring 中的三级缓存其实就是三个 Map，如下：
 
@@ -778,7 +779,7 @@ private final Map<String, ObjectFactory<?>> singletonFactories = new HashMap<>(1
 
 1. 先去 **一级缓存 `singletonObjects`** 中获取，存在就返回；
 2. 如果不存在或者对象正在创建中，于是去 **二级缓存 `earlySingletonObjects`** 中获取；
-3. 如果还没有获取到，就去 **三级缓存 `singletonFactories`** 中获取，通过执行 `ObjectFacotry` 的 `getObject()` 就可以获取该对象，获取成功之后，从三级缓存移除，并将该对象加入到二级缓存中。
+3. 如果还没有获取到，就去 **三级缓存 `singletonFactories`** 中获取，通过执行 `ObjectFactory` 的 `getObject()` 就可以获取该对象，获取成功之后，从三级缓存移除，并将该对象加入到二级缓存中。
 
 在三级缓存中存储的是 `ObjectFacoty` ：
 
@@ -826,9 +827,9 @@ class B {
 
 **最后总结一下 Spring 如何解决三级缓存**：
 
-在三级缓存这一块，主要记一下 Spring 是如何支持循环依赖的即可，也就是如果发生循环依赖的话，就去 **三级缓存 `singletonFactories`** 中拿到三级缓存中存储的 `ObjectFactory` 并调用它的 `getObject()` 方法来获取这个循环依赖对象的前期暴露对象（虽然还没初始化完成，但是可以拿到该对象在堆中的存储地址了），并且将这个前期暴露对象放到二级缓存中，这样在循环依赖时，就不会重复初始化了！
+在三级缓存这一块，主要记一下 Spring 是如何支持循环依赖的即可，也就是如果发生循环依赖的话，就去 **三级缓存 `singletonFactories`** 中拿到三级缓存中存储的 `ObjectFactory` 并调用它的 `getObject()` 方法来获取这个循环依赖对象的早期引用（对象还未完成初始化），并且将这个早期引用放到二级缓存中，这样在循环依赖时就不会重复初始化。
 
-不过，这种机制也有一些缺点，比如增加了内存开销（需要维护三级缓存，也就是三个 Map），降低了性能（需要进行多次检查和转换）。并且，还有少部分情况是不支持循环依赖的，比如非单例的 bean 和`@Async`注解的 bean 无法支持循环依赖。
+三级缓存只适用于部分单例 Bean 的 Setter/字段注入循环依赖，非单例 Bean、构造器循环依赖以及某些代理创建时机冲突的场景仍无法通过它解决。
 
 ### @Lazy 能解决循环依赖吗？
 
@@ -847,7 +848,7 @@ spring.main.lazy-initialization=true
 
 ```java
 SpringApplication springApplication=new SpringApplication(Start.class);
-springApplication.setLazyInitialization(false);
+springApplication.setLazyInitialization(true);
 springApplication.run(args);
 ```
 
@@ -855,10 +856,10 @@ springApplication.run(args);
 
 如果一个 Bean 没有被标记为懒加载，那么它会在 Spring IoC 容器启动的过程中被创建和初始化。如果一个 Bean 被标记为懒加载，那么它不会在 Spring IoC 容器启动时立即实例化，而是在第一次被请求时才创建。这可以帮助减少应用启动时的初始化时间，也可以用来解决循环依赖问题。
 
-循环依赖问题是如何通过`@Lazy` 解决的呢？这里举一个例子，比如说有两个 Bean，A 和 B，他们之间发生了循环依赖，那么 A 的构造器上添加 `@Lazy` 注解之后（延迟 Bean B 的实例化），加载的流程如下：
+循环依赖问题是如何通过`@Lazy` 解决的呢？假设 A 和 B 循环依赖，可以在 A 对 B 的**注入点**添加 `@Lazy`，例如构造参数 `A(@Lazy B b)`。此时延迟解析的是依赖 B，并不是简单地把 `@Lazy` 标在 A 的构造器或类型上。
 
 - 首先 Spring 会去创建 A 的 Bean，创建时需要注入 B 的属性；
-- 由于在 A 上标注了 `@Lazy` 注解，因此 Spring 会去创建一个 B 的代理对象，将这个代理对象注入到 A 中的 B 属性；
+- 由于在 A 对 B 的注入点标注了 `@Lazy`，Spring 会创建 B 的延迟解析代理对象并注入 A；
 - 之后开始执行 B 的实例化、初始化，在注入 B 中的 A 属性时，此时 A 已经创建完毕了，就可以将 A 给注入进去。
 
 从上面的加载流程可以看出： `@Lazy` 解决循环依赖的关键点在于代理对象的使用。
@@ -866,7 +867,7 @@ springApplication.run(args);
 - **没有 `@Lazy` 的情况下**：在 Spring 容器初始化 `A` 时会立即尝试创建 `B`，而在创建 `B` 的过程中又会尝试创建 `A`，最终导致循环依赖（即无限递归，最终抛出异常）。
 - **使用 `@Lazy` 的情况下**：Spring 不会立即创建 `B`，而是会注入一个 `B` 的代理对象。由于此时 `B` 仍未被真正初始化，`A` 的初始化可以顺利完成。等到 `A` 实例实际调用 `B` 的方法时，代理对象才会触发 `B` 的真正初始化。
 
-`@Lazy` 能够在一定程度上打破循环依赖链，允许 Spring 容器顺利地完成 Bean 的创建和注入。但这并不是一个根本性的解决方案，尤其是在构造函数注入、复杂的多级依赖等场景中，`@Lazy` 无法有效地解决问题。因此，最佳实践仍然是尽量避免设计上的循环依赖。
+`@Lazy` 注入点代理能够在一定程度上打破循环依赖链，包括某些构造器注入场景。但这没有从设计上消除循环依赖，复杂依赖下还可能产生更隐蔽的初始化问题，因此最佳实践仍是重新划分职责、避免循环依赖。
 
 ### SpringBoot 允许循环依赖发生么？
 
@@ -913,11 +914,11 @@ SpringBoot 2.6.x 以后，如果你不想重构循环依赖的代码的话，也
 
 这个使用的很少。
 
-若是错误的配置以下 3 种事务传播行为，事务将不会发生回滚：
+另外 3 种传播行为也是合法配置，需要根据是否存在外部事务理解，不能笼统地说“事务不会回滚”：
 
-- **`TransactionDefinition.PROPAGATION_SUPPORTS`**: 如果当前存在事务，则加入该事务；如果当前没有事务，则以非事务的方式继续运行。
-- **`TransactionDefinition.PROPAGATION_NOT_SUPPORTED`**: 以非事务方式运行，如果当前存在事务，则把当前事务挂起。
-- **`TransactionDefinition.PROPAGATION_NEVER`**: 以非事务方式运行，如果当前存在事务，则抛出异常。
+- **`TransactionDefinition.PROPAGATION_SUPPORTS`**：存在事务时加入，操作会参与该事务提交或回滚；不存在时以非事务方式运行。
+- **`TransactionDefinition.PROPAGATION_NOT_SUPPORTED`**：始终以非事务方式运行，若存在事务则先挂起，因此该边界内的操作不受外层事务回滚控制。
+- **`TransactionDefinition.PROPAGATION_NEVER`**：只允许非事务方式运行，检测到现有事务就抛出异常。
 
 ### Spring 事务中的隔离级别有哪几种?
 
@@ -957,7 +958,7 @@ public enum Isolation {
 
 `Exception` 分为运行时异常 `RuntimeException` 和非运行时异常。事务管理对于企业应用来说是至关重要的，即使出现异常情况，它也可以保证数据的一致性。
 
-当 `@Transactional` 注解作用于类上时，该类的所有 public 方法将都具有该类型的事务属性，同时，我们也可以在方法级别使用该标注来覆盖类级别的定义。
+当 `@Transactional` 注解作用于类上时，符合代理可见性规则的方法会应用该事务属性，也可以在方法级覆盖类级定义。方法可见性与 Spring 版本、代理类型有关：Spring 6 的类代理默认支持 `public`、`protected` 和包可见方法，JDK 接口代理要求方法是接口中声明的 `public` 方法；较早版本的代理模式通常只支持 `public` 方法。无论哪种代理，同一个类中的普通自调用默认不会经过代理，事务注解也就不会生效。
 
 `@Transactional` 注解默认回滚策略是只有在遇到`RuntimeException`(运行时异常) 或者 `Error` 时才会回滚事务，而不会回滚 `Checked Exception`（受检查异常）。这是因为 Spring 认为`RuntimeException`和 Error 是不可预期的错误，而受检异常是可预期的错误，可以通过业务逻辑来处理。
 
@@ -993,7 +994,7 @@ Spring Security 重要的是实战，这里仅对小部分知识点进行总结�
 - `anonymous()`：允许匿名访问，也就是没有登录才可以访问。
 - `denyAll()`：无条件决绝任何形式的访问。
 - `authenticated()`：只允许已认证的用户访问。
-- `fullyAuthenticated()`：只允许已经登录或者通过 remember-me 登录的用户访问。
+- `fullyAuthenticated()`：只允许完整认证的用户访问，不接受匿名认证或 remember-me 认证。
 - `hasRole(String)` : 只允许指定的角色访问。
 - `hasAnyRole(String)` : 指定一个或者多个角色，满足其一的用户即可访问。
 - `hasAuthority(String)`：只允许具有指定权限的用户访问
@@ -1006,19 +1007,19 @@ Spring Security 重要的是实战，这里仅对小部分知识点进行总结�
 
 ### ⭐️如何对密码进行加密？
 
-如果我们需要保存密码这类敏感数据到数据库的话，需要先加密再保存。
+如果需要保存密码，应先通过带盐、可调工作因子的自适应**单向哈希**编码再保存，而不是使用可逆加密，也不能保存明文。
 
-Spring Security 提供了多种加密算法的实现，开箱即用，非常方便。这些加密算法实现类的接口是 `PasswordEncoder` ，如果你想要自己实现一个加密算法的话，也需要实现 `PasswordEncoder` 接口。
+Spring Security 提供了多种密码编码实现，它们实现 `PasswordEncoder` 接口。
 
-`PasswordEncoder` 接口一共也就 3 个必须实现的方法。
+`PasswordEncoder` 有 `encode()`、`matches()` 两个抽象方法，以及可按需覆盖的默认方法 `upgradeEncoding()`。
 
 ```java
 public interface PasswordEncoder {
-    // 加密也就是对原始密码进行编码
+    // 对原始密码进行单向编码
     String encode(CharSequence var1);
     // 比对原始密码和数据库中保存的密码
     boolean matches(CharSequence var1, String var2);
-    // 判断加密密码是否需要再次进行加密，默认返回 false
+    // 判断已编码密码是否需要升级，默认返回 false
     default boolean upgradeEncoding(String encodedPassword) {
         return false;
     }
@@ -1027,15 +1028,15 @@ public interface PasswordEncoder {
 
 ![](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/image-20220728183540954.png)
 
-官方推荐使用基于 bcrypt 强哈希函数的加密算法实现类。
+官方推荐使用可调节工作因子的自适应单向函数，并根据服务器性能把单次验证耗时调到可接受范围，例如 bcrypt、PBKDF2、scrypt 或 Argon2。登录时用 `matches()` 验证，不能通过“解密”取回原密码。
 
 ### 如何优雅更换系统使用的加密算法？
 
-如果我们在开发过程中，突然发现现有的加密算法无法满足我们的需求，需要更换成另外一个加密算法，这个时候应该怎么办呢？
+如果现有密码编码方案的工作因子或算法已经不能满足安全要求，需要升级到新的方案，这个时候应该怎么办呢？
 
-推荐的做法是通过 `DelegatingPasswordEncoder` 兼容多种不同的密码加密方案，以适应不同的业务需求。
+推荐的做法是通过 `DelegatingPasswordEncoder` 兼容多种密码编码方案：新密码使用当前推荐方案，旧密码仍可按其编码前缀验证，并在用户成功登录后逐步升级。
 
-从名字也能看出来，`DelegatingPasswordEncoder` 其实就是一个代理类，并非是一种全新的加密算法，它做的事情就是代理上面提到的加密算法实现类。在 Spring Security 5.0 之后，默认就是基于 `DelegatingPasswordEncoder` 进行密码加密的。
+`DelegatingPasswordEncoder` 本身不是新的密码哈希算法，而是根据编码结果中的 `{id}` 前缀委派给对应的 `PasswordEncoder`。Spring Security 5.0 之后，框架默认使用这种可迁移的编码格式。
 
 ## SpringBoot
 
@@ -1045,7 +1046,7 @@ public interface PasswordEncoder {
 
 Spring 包含了多个功能模块（上面刚刚提到过），其中最重要的是 Spring-Core（主要提供 IoC 依赖注入功能的支持） 模块， Spring 中的其他模块（比如 Spring MVC）的功能实现基本都需要依赖于该模块。
 
-下图对应的是 Spring4.x 版本。目前最新的 5.x 版本中 Web 模块的 Portlet 组件已经被废弃掉，同时增加了用于异步响应式处理的 WebFlux 组件。
+下图对应的是 Spring Framework 4.x。Spring Framework 5.0 引入了响应式、非阻塞的 WebFlux，并逐步淘汰 Portlet 相关支持；现代版本的模块组成应以目标版本官方文档为准。WebFlux 可以运行在 Netty 或支持非阻塞 I/O 的 Servlet 容器上，但只有数据库驱动、远程调用等下游也不阻塞时，应用才是端到端非阻塞。
 
 ![Spring主要模块](https://oss.javaguide.cn/github/javaguide/jvme0c60b4606711fc4a0b6faf03230247a.png)
 
@@ -1061,7 +1062,7 @@ Spring Boot 只是简化了配置，如果你需要构建 MVC 架构的 Web 程�
 
 ### ⭐️Spring Boot 支持哪些内嵌 Servlet 容器？如何选择？
 
-Spring Boot 提供了三种内嵌 Web 容器，分别为 **Tomcat**、**Jetty** 和 **Undertow** 。
+Spring Boot 3.x 常见的内嵌 Servlet 容器包括 **Tomcat**、**Jetty** 和 **Undertow**；具体支持项随 Spring Boot 大版本变化。`spring-boot-starter-webflux` 默认使用 Reactor Netty，它不属于 Servlet 容器。
 
 当你在项目中引入 `spring-boot-starter-web` 这个起步依赖时，Spring Boot 默认会包含并启用 Tomcat 作为内嵌 Servlet 容器。
 
@@ -1090,9 +1091,9 @@ Spring Boot 提供了三种内嵌 Web 容器，分别为 **Tomcat**、**Jetty** 
 
 在 Spring Boot 项目中，我们可以根据具体应用场景和性能需求，灵活地选择不同的嵌入式 Servlet 容器来提供 HTTP 服务：
 
-1. **Tomcat**：适用于大多数常规 Web 应用程序和 RESTful 服务，易于使用和配置，但在高并发场景下确实可能不如 Undertow 表现出色。
-2. **Undertow**：Undertow 具有极低的启动时间和资源占用，支持非阻塞 IO（NIO），在高并发场景下表现出色，性能优于 Tomcat。
-3. **Jetty**：如果应用程序涉及即时通信、聊天系统或其他需要保持长连接的场景，Jetty 是一个更好的选择。它在处理长连接和 WebSocket 时表现优越。另外。Jetty 在性能和内存使用方面通常优于 Tomcat，虽然在极端高并发场景中可能略逊于 Undertow。
+1. **Tomcat**：默认选择，生态成熟，适合大多数 Servlet Web 应用。
+2. **Undertow**：在 Spring Boot 3.x 中可选，资源占用和性能特征不同，是否更快要用真实业务压测验证。
+3. **Jetty**：可作为 Servlet 容器替代方案，对长连接和 WebSocket 有成熟支持，但也不能脱离版本、配置和负载断言一定优于 Tomcat。
 
 **⚠️** **注意** ：
 
@@ -1138,7 +1139,7 @@ public @interface EnableAutoConfiguration {
 
 这个注解通过 `@Import` 导入了 `AutoConfigurationImportSelector` 类，而 `AutoConfigurationImportSelector` 是自动配置的核心类之一。`@Import` 注解的作用是将指定的配置类或 Bean 导入到当前的配置类中。
 
-`AutoConfigurationImportSelector` 类的 `getCandidateConfigurations` 方法会加载所有可用的自动配置类，并将这些类的信息以 `List` 的形式返回。这些配置类会被 Spring 容器管理为 Bean，从而实现自动配置。
+`AutoConfigurationImportSelector` 会加载候选自动配置类，再结合排除项、条件注解和排序等规则筛选。下面代码是 Spring Boot 2.1.x 的旧版源码节选，用于理解流程，不代表现代版本的完整实现。
 
 ```java
 	protected List<String> getCandidateConfigurations(AnnotationMetadata metadata, AnnotationAttributes attributes) {
@@ -1150,13 +1151,13 @@ public @interface EnableAutoConfiguration {
 	}
 ```
 
-这里使用了 `SpringFactoriesLoader` 来加载位于 `META-INF/spring.factories` 文件中的自动配置类。这些配置类会根据应用的具体条件（例如类路径中的依赖）自动配置相应的组件。
+Spring Boot 2.6 及更早版本主要通过 `META-INF/spring.factories` 的 `EnableAutoConfiguration` key 注册自动配置类。Spring Boot 2.7 引入 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 并兼容旧方式；Spring Boot 3.0 移除了通过 `spring.factories` 的该 key 注册自动配置类的支持，但 `spring.factories` 的其他用途仍然保留。
 
 **自动配置信息有了，那么自动配置还差什么呢？**
 
 `@Conditional` 注解！在自动配置类中，Spring Boot 使用了一系列条件注解（如 `@Conditional`、`@ConditionalOnClass`、`@ConditionalOnBean` 等）来判断某些配置是否应该生效。这些注解是 `@Conditional` 注解的扩展，用于在特定条件满足时才启用相应的配置。
 
-例如，在 Spring Security 的自动配置中，有一个名为 `SecurityAutoConfiguration` 的自动配置类，它导入了 `WebSecurityEnablerConfiguration` 类。
+例如，自动配置类通常会组合 `@ConditionalOnClass`、`@ConditionalOnMissingBean`、`@ConditionalOnProperty` 等条件，做到“类路径存在、用户未自行配置且属性满足时”才生效。不同 Spring Boot/Spring Security 版本的配置类和条件会变化，下面使用 `WebSecurityConfigurerAdapter` 的代码属于旧版本语境；该适配器在 Spring Security 5.7 被弃用，现代项目通常声明 `SecurityFilterChain` Bean。
 
 `WebSecurityEnablerConfiguration` 类的源码如下：
 
@@ -1173,7 +1174,7 @@ public class WebSecurityEnablerConfiguration {
 
 `WebSecurityEnablerConfiguration`类中使用`@ConditionalOnBean`指定了容器中必须还有`WebSecurityConfigurerAdapter` 类或其实现类。所以，一般情况下 Spring Security 配置类都会去实现 `WebSecurityConfigurerAdapter`，这样自动将配置就完成了。
 
-最后，简单总结一下：Spring Boot 的自动配置机制通过 `@EnableAutoConfiguration` 启动。该注解利用 `@Import` 注解导入了 `AutoConfigurationImportSelector` 类，而 `AutoConfigurationImportSelector` 类则负责加载并管理所有的自动配置类。这些自动配置类通常在`META-INF/spring.factories` 文件中声明，并根据项目的依赖和配置条件，通过条件注解（如 `@ConditionalOnClass`、`@ConditionalOnBean` 等）判断是否应该生效。
+最后，简单总结一下：Spring Boot 的自动配置由 `@EnableAutoConfiguration` 启动，`AutoConfigurationImportSelector` 负责发现、筛选候选自动配置，再由条件注解决定具体配置是否生效。候选配置的注册位置要区分版本：旧版主要是 `spring.factories`，Spring Boot 2.7+ 主要是 `AutoConfiguration.imports`。
 
 ⭐自动配置是详细的源码解读可以参考 [JavaGuide](https://javaguide.cn/) 上这篇文章：[SpringBoot 自动装配原理详解](https://javaguide.cn/system-design/framework/spring/spring-boot-auto-assembly-principles.html)。
 
