@@ -1,0 +1,47 @@
+name: Interview Build
+
+on:
+  - push
+  - pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  test-docs:
+    name: Test docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Build test
+        env:
+          NODE_OPTIONS: --max_old_space_size=4096
+        run: pnpm docs:build
+
+      - name: Package the interview site for optional manual release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: tar -C dist -czf "$RUNNER_TEMP/site.tar.gz" .
+
+      - name: Save interview site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: interview-site
+          path: ${{ runner.temp }}/site.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

@@ -115,7 +115,7 @@ head:
 
 UML 类图如下：
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/simple-factory-uml.png)
+![](./images/design-pattern/simple-factory-uml.png)
 
 - **角色组成**：
   - **工厂 (Factory)**：负责实现创建所有实例的内部逻辑。
@@ -264,7 +264,7 @@ NIO 中大量用到了工厂模式，比如 `Files` 类的 `newInputStream` 方�
 
 UML 类图如下：
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/simplified-factory-method-uml.png)
+![](./images/design-pattern/simplified-factory-method-uml.png)
 
 - **角色组成**：
   - **抽象工厂 (AbstractFactory)**：声明了创建产品的抽象方法。
@@ -361,7 +361,7 @@ public class SimplifiedFactoryMethodDemo {
 
 UML 类图如下：
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/abstract-factory-uml.png)
+![](./images/design-pattern/abstract-factory-uml.png)
 
 - **角色组成**：
   - **抽象工厂 (AbstractFactory)**：定义了创建一系列不同产品（一个产品族）的接口。
@@ -885,7 +885,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: Cannot reflective
 
 UML 类图：
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/proxy-pattern-uml.png)
+![](./images/design-pattern/proxy-pattern-uml.png)
 
 代理模式主要包含三个核心角色：
 
@@ -916,7 +916,7 @@ UML 类图：
 
 UML 类图：
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/observer-pattern-uml.png)
+![](./images/design-pattern/observer-pattern-uml.png)
 
 观察者模式通常包含四个核心角色：
 
@@ -979,7 +979,7 @@ UML 类图：
 
 UML 类图：
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/decorator-pattern-uml.png)
+![](./images/design-pattern/decorator-pattern-uml.png)
 
 装饰器模式通常包含四个核心角色：
 
@@ -1103,7 +1103,7 @@ public class PaymentService {
 
 UML 类图：
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/state-pattern-uml.png)
+![](./images/design-pattern/state-pattern-uml.png)
 
 
 
@@ -1117,7 +1117,7 @@ UML 类图：
 
 > 超过3层的 if-else 的逻辑判断代码可以使用卫语句、策略模式、状态模式来实现。
 
-![](../../../../个人笔记/编程相关/Java面试/面试题汇总/images/alibaba-java-guide-if-else.png)
+![](./images/design-pattern/alibaba-java-guide-if-else.png)
 
 **优缺点**：
 
