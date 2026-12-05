@@ -71,7 +71,12 @@ def validate(site):
     if not (site / ARTICLE).stat().st_size or not (site / 'sitemap.xml').stat().st_size:
         raise ValueError('empty article or sitemap')
     missing = []
-    for loc in ET.parse(str(BASELINE / 'sitemap.xml')).findall('.//{*}loc'):
+    namespace = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    sitemap = ET.parse(str(BASELINE / 'sitemap.xml')).getroot()
+    locations = sitemap.findall(namespace + 'url/' + namespace + 'loc')
+    if sitemap.tag != namespace + 'urlset' or not locations:
+        raise ValueError('baseline sitemap has no readable page URLs')
+    for loc in locations:
         url = urlsplit(loc.text)
         if url.hostname != DOMAIN:
             raise ValueError('unexpected baseline sitemap domain')
