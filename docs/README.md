@@ -1,7 +1,7 @@
 ---
 home: true
 icon: home
-title: 后端面试突击指南
+title: JavaGuide 面试突击版 - Java 后端面试指南
 heroImage: /logo.svg
 heroText: JavaGuide 面试突击版
 head:
@@ -27,6 +27,7 @@ actions:
     type: default
 footer: |-
   <a href="https://beian.miit.gov.cn/" target="_blank">鄂ICP备2020015769号-1</a> | 主题: <a href="https://theme-hope.vuejs.press/" target="_blank">VuePress Theme Hope</a>
+description: JavaGuide 面试突击版是一份面向 Java 后端面试和后端通用面试的快速复习指南，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、Spring 事务、微服务、消息队列、高性能、计算机基础、分布式、高可用、系统设计、认证授权和 Web 安全等高频考点。
 ---
 
 ## 🔥必看

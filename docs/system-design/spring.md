@@ -1,6 +1,6 @@
 ---
-title: Spring和Spring Boot常见面试题总结
-description: 系统梳理Spring和Spring Boot常见面试题与高频知识点，包括IoC与依赖注入原理、Bean的作用域与生命周期、AOP核心概念及通知类型、Spring MVC核心组件和请求处理流程、事务传播行为与隔离级别、循环依赖及三级缓存、@Transactional回滚规则、Spring Security权限控制与密码加密、Spring Boot自动配置和配置文件加载优先级等。
+title: Spring 与 Spring Boot 面试题总结：IoC、AOP、事务与自动配置
+description: 系统梳理Spring和Spring Boot常见面试题与高频知识点，包括IoC与依赖注入原理、Bean的作用域与生命周期、AOP核心概念及通知类型、Spring MVC核心组件和请求处理流程、事务传播行为与隔离级别、循环依赖及三级缓存、@Transactional回滚规则等核心内容。
 category: 系统设计
 tag:
   - 常见框架

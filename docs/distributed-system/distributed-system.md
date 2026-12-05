@@ -1,7 +1,7 @@
 ---
-title: 分布式系统常见面试题总结
+title: 分布式系统面试题总结：CAP、分布式锁、事务、RPC 与 ZooKeeper
 category: 分布式
-description: 分布式系统常见面试题总结：涵盖CAP/BASE理论、分布式锁、分布式ID、分布式事务、配置中心、API网关、RPC框架、ZooKeeper、分布式算法（Paxos/Raft/ZAB/Gossip）等核心知识点。
+description: 分布式系统常见面试题总结：涵盖CAP/BASE理论、分布式锁、分布式ID、分布式事务、配置中心、API网关、RPC框架、ZooKeeper、分布式算法（Paxos/Raft/ZAB/Gossip）等核心知识点。内容覆盖分布式基础理论、分布式算法、分布式锁、分布式ID、分布式等重点。
 tag:
   - 分布式
 head:

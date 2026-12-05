@@ -1,7 +1,7 @@
 ---
 title: Linux 常见面试题总结：权限、进程、性能与线上排障
 shortTitle: Linux常见面试题总结
-description: Linux 常见面试题总结，涵盖文件权限、软硬链接、进程与信号、负载、CPU、内存、磁盘、文件描述符、网络和日志排查，以及 Java 进程 CPU 飙高等线上场景题。
+description: Linux 常见面试题总结，涵盖文件权限、软硬链接、进程与信号、负载、CPU、内存、磁盘、文件描述符、网络和日志排查，以及 Java 进程 CPU 飙高等线上场景题。内容覆盖文件与权限、进程、信号与服务、CPU、负载与线程、内存与磁盘、Linux等重点。
 category: 计算机基础
 tag:
   - Linux

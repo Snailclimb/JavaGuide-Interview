@@ -1,6 +1,6 @@
 ---
-title: Java 学习&面试指南（Go、Python 后端面试通用,计算机基础面试总结）
-description: JavaGuide面试突击版：专为Java后端面试打造的学习指南，涵盖Java基础、集合、并发、JVM、MySQL、Redis、Spring、计算机网络、操作系统等核心面试知识点，适合快速复习备战面试。
+title: JavaGuide 面试突击版（Java 后端面试题与复习指南）
+description: JavaGuide 面试突击版首页聚合 Java 后端面试高频知识入口，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring 事务、微服务、消息队列、高性能、计算机基础、高可用、分布式、系统设计、认证授权和 Web 安全，适合校招社招面试前快速查缺补漏。
 icon: creative
 head:
   - - meta

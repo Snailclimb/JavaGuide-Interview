@@ -1,6 +1,6 @@
 ---
-title: JVM常见面试题总结
-description: JVM核心知识点与高频面试题精炼总结：涵盖内存区域划分、垃圾回收算法与收集器、类加载机制、双亲委派模型、G1/ZGC垃圾收集器、OutOfMemoryError排查、Heap Dump分析、JVM性能调优参数等，含图解与实战案例。
+title: JVM 面试题总结：内存区域、垃圾回收、类加载与问题排查
+description: JVM核心知识点与高频面试题精炼总结：涵盖内存区域划分、垃圾回收算法与收集器、类加载机制、双亲委派模型、G1/ZGC垃圾收集器、OutOfMemoryError排查、Heap Dump分析、JVM性能调优参数等，含图解与实战案例。内容覆盖Java 内存区域、JVM 垃圾回收、⭐️类加载过程、⭐️双亲委派模型等核心内容。
 category: Java
 tag:
   - JVM

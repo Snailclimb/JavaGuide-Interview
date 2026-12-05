@@ -1,7 +1,7 @@
 ---
 title: Web 安全常见面试题总结：SQL 注入、XSS、CSRF、SSRF 与接口安全
 shortTitle: Web 安全常见面试题总结
-description: Web 安全常见面试题总结：涵盖 SQL 注入、XSS、CSRF、SSRF、CORS、HTTPS、密码存储、接口签名、文件上传、反序列化、密钥管理和安全响应等后端高频考点。
+description: Web 安全常见面试题总结：涵盖 SQL 注入、XSS、CSRF、SSRF、CORS、HTTPS、密码存储、接口签名、文件上传、反序列化、密钥管理和安全响应等后端高频考点。内容覆盖输入与浏览器安全、接口与传输安全、密码、密钥与敏感数据、文件、依赖与运行安全、Web 安全等重点。
 category: 系统设计
 tag:
   - Web 安全

@@ -33,6 +33,13 @@ jobs:
       OPERATION: ${{ inputs.operation }}
       TARGET: ${{ inputs.target }}
     steps:
+      - name: Check out the SEO checks for this operation
+        if: inputs.operation == 'publish' || inputs.operation == 'check-build'
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/seo
+          persist-credentials: false
+
       - name: Prepare the selected master build
         if: inputs.operation == 'publish' || inputs.operation == 'check-build'
         env:
@@ -49,6 +56,14 @@ jobs:
           gh run download "$TARGET" --repo "$GITHUB_REPOSITORY" --name interview-site --dir "$RUNNER_TEMP/build"
           test -s "$RUNNER_TEMP/build/site.tar.gz"
           echo "SITE_VERSION=build-$TARGET-$sha" >> "$GITHUB_ENV"
+
+      - name: Validate SEO in the selected artifact
+        if: inputs.operation == 'publish' || inputs.operation == 'check-build'
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/seo-site"
+          python3 -m tarfile --filter data -e "$RUNNER_TEMP/build/site.tar.gz" "$RUNNER_TEMP/seo-site"
+          python3 scripts/seo/check-build.py "$RUNNER_TEMP/seo-site" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Run the selected operation
         env:

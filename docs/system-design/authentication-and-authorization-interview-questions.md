@@ -1,7 +1,7 @@
 ---
 title: 认证与授权常见面试题总结：Session、JWT、OAuth 2.0 与权限模型
 shortTitle: 认证与授权常见面试题总结
-description: 认证与授权常见面试题总结：涵盖 Cookie、Session、Token、JWT、OAuth 2.0、OIDC、SSO、RBAC、ABAC、对象级权限和多租户隔离等后端高频考点。
+description: 认证与授权常见面试题总结：涵盖 Cookie、Session、Token、JWT、OAuth 2.0、OIDC、SSO、RBAC、ABAC、对象级权限和多租户隔离等后端高频考点。内容覆盖认证与会话、JWT、OAuth 2.0、OIDC 与 SSO、权限控制、认证授权等重点。
 category: 系统设计
 tag:
   - 认证授权

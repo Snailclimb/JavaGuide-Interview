@@ -1,6 +1,6 @@
 ---
-title: Java基础常见面试题总结
-description: 系统梳理Java面试中最常考的基础知识与高频问题：涵盖JVM、JDK、JRE区别，字节码与编译解释执行机制，AOT与JIT对比及GraalVM，Oracle JDK与OpenJDK区别，8种基本数据类型与自动装箱、包装类型缓存机制，浮点数精度与BigDecimal，成员变量和局部变量、静态变量与方法，重载和重写，String不可变性与常量池，异常体系与try-with-resources，泛型、反射、SPI、序列化及I/O等核心考点。
+title: Java 基础面试题总结：语法、面向对象、String、异常与反射
+description: 系统梳理Java面试中最常考的基础知识与高频问题：涵盖JVM、JDK、JRE区别，字节码与编译解释执行机制，AOT与JIT对比及GraalVM，Oracle JDK与OpenJDK区别，8种基本数据类型与自动装箱、包装类型缓存机制，浮点数精度与BigDecimal，成员变量和局部变量、静态变量与方法，重载和重写等核心。
 category: Java
 tag:
   - Java基础

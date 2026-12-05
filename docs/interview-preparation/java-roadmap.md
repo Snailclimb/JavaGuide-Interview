@@ -1,6 +1,6 @@
 ---
-title: Java 学习路线(最新版，4w+字)
-description: 2025最新Java学习路线图：4万字详细讲解Java后端开发完整学习路径，从Java基础到进阶，涵盖Spring全家桶、MySQL、Redis、分布式微服务等技术栈，附配套学习资源推荐。
+title: Java 后端学习路线：从基础到 Spring、数据库与微服务（4 万字）
+description: 2026最新Java学习路线图：4万字详细讲解Java后端开发完整学习路径，从Java基础到进阶，涵盖Spring全家桶、MySQL、Redis、分布式微服务等技术栈，附配套学习资源推荐。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Java Roadmap.Html 的核心概念等核心内容。
 category: 面试准备
 icon: path
 head:

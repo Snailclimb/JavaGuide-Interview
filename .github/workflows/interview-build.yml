@@ -32,6 +32,9 @@ jobs:
           NODE_OPTIONS: --max_old_space_size=4096
         run: pnpm docs:build
 
+      - name: Check rendered SEO metadata
+        run: python3 scripts/seo/check-build.py dist
+
       - name: Package the interview site for optional manual release
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         run: tar -C dist -czf "$RUNNER_TEMP/site.tar.gz" .

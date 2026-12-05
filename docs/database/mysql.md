@@ -1,5 +1,5 @@
 ---
-title: MySQL常见面试题总结
+title: MySQL 面试题总结：索引、事务、MVCC、锁与日志
 description: MySQL高频面试题精讲：涵盖MySQL基础架构、InnoDB存储引擎、索引原理与B+树、事务ACID特性、隔离级别、MVCC多版本并发控制、redo log/undo log/binlog日志、行锁与表锁、慢查询优化等核心考点，一文速通大厂必考点。
 category: 数据库
 tag:

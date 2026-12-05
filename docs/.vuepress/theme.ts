@@ -4,10 +4,11 @@ import { hopeTheme } from "vuepress-theme-hope";
 import navbar from "./navbar.js";
 import sidebar from "./sidebar/index.js";
 
+const hostname = "https://interview.javaguide.cn";
 const __dirname = getDirname(import.meta.url);
 
 export default hopeTheme({
-  hostname: "https://interview.javaguide.cn/",
+  hostname,
   logo: "/logo.png",
   favicon: "/favicon.ico",
 
@@ -51,6 +52,9 @@ export default hopeTheme({
 
   plugins: {
     blog: true,
+    seo: {
+      canonical: (page) => `${hostname}${page.path}`,
+    },
 
     copyright: {
       author: "JavaGuide(javaguide.cn)",

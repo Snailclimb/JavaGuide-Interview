@@ -1,6 +1,6 @@
 ---
-title: Java并发常见面试题总结
-description: Java并发编程核心知识点与高频面试题总结：涵盖线程与进程、并发与并行、线程生命周期、死锁、synchronized、ReentrantLock、volatile、ThreadLocal、线程池、CAS、AQS等重要概念与实战应用。
+title: Java 并发面试题总结：JMM、锁、线程池、AQS 与虚拟线程
+description: Java并发编程核心知识点与高频面试题总结：涵盖线程与进程、并发与并行、线程生命周期、死锁、synchronized、ReentrantLock、volatile、ThreadLocal、线程池、CAS、AQS等重要概念与实战应用。内容覆盖线程、多线程、⭐️死锁、⭐️JMM(Java 内存模型)、Java并发等重点。
 category: Java
 tag:
   - Java并发

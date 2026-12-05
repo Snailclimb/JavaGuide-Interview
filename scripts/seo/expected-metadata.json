@@ -1,0 +1,161 @@
+{
+  "published": {
+    "/": {
+      "description": "JavaGuide 面试突击版是一份面向 Java 后端面试和后端通用面试的快速复习指南，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、Spring 事务、微服务、消息队列、高性能、计算机基础、分布式、高可用、系统设计、认证授权和 Web 安全等高频考点。",
+      "title": "JavaGuide 面试突击版 - Java 后端面试指南 | JavaGuide 面试突击版"
+    },
+    "/cs-basics/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E5%90%88%E9%9B%86.html": {
+      "description": "计算机基础面试知识合集：涵盖计算机网络、操作系统、数据结构与算法等核心内容，适合Java后端面试快速突击复习使用。内容覆盖计算机网络基础、HTTP、WebSocket、PING等重点。结合 JavaGuide 面试突击版知识体系梳理 计算机基础 / 计算机基础合集.Html 的核心概念、常见问题和高频面试考点等核心内。",
+      "title": "计算机基础面试题合集：网络、操作系统、数据结构与算法 | JavaGuide 面试突击版"
+    },
+    "/cs-basics/algorithms.html": {
+      "description": "算法高频面试题总结：十大经典排序算法、字符串与链表高频LeetCode题、剑指Offer编程题、常见算法思想如动态规划、贪心、回溯等速览，附资源链接与推荐合集，快速通关算法面试。内容覆盖算法等重点。结合 JavaGuide 面试突击版知识体系梳理 计算机基础 / Algorithms.Html 的核心概念等核心内容。",
+      "title": "算法面试题总结：排序、动态规划、贪心与回溯 | JavaGuide 面试突击版"
+    },
+    "/cs-basics/data-structure.html": {
+      "description": "数据结构高频面试题总结：涵盖数组、链表、栈、队列等线性结构，图的邻接表与邻接矩阵、DFS/BFS遍历，红黑树、堆、树的遍历算法，布隆过滤器原理与应用，快速掌握大厂面试核心考点。内容覆盖数据结构等重点。结合 JavaGuide 面试突击版知识体系梳理 计算机基础 / Data Structure.Html 的核心概念等。",
+      "title": "数据结构面试题总结：数组、链表、树、图与堆 | JavaGuide 面试突击版"
+    },
+    "/cs-basics/linux-interview-questions.html": {
+      "description": "Linux 常见面试题总结，涵盖文件权限、软硬链接、进程与信号、负载、CPU、内存、磁盘、文件描述符、网络和日志排查，以及 Java 进程 CPU 飙高等线上场景题。内容覆盖文件与权限、进程、信号与服务、CPU、负载与线程、内存与磁盘、Linux等重点。",
+      "title": "Linux 常见面试题总结：权限、进程、性能与线上排障 | JavaGuide 面试突击版"
+    },
+    "/cs-basics/network.html": {
+      "description": "最新计算机网络高频面试题总结：OSI七层模型与TCP/IP四层模型详解、HTTP全版本对比、GET/POST区别、WebSocket实时通信、DNS解析流程，附图表与重点标注，一文搞定网络基础与应用层核心考点，快速备战后端面试。内容覆盖计算机网络基础、HTTP、WebSocket、PING、计算机网络等重点。",
+      "title": "计算机网络面试题总结：TCP/IP、HTTP、DNS 与 WebSocket | JavaGuide 面试突击版"
+    },
+    "/cs-basics/operating-system.html": {
+      "description": "最新操作系统高频面试题总结：涵盖用户态与内核态、系统调用、进程线程、fork/exec/wait、死锁、VSZ/RSS/PSS、虚拟内存、Swap 与 OOM、I/O 多路复用、零拷贝、inode、文件持久化和磁盘调度等核心考点。内容覆盖操作系统基础、⭐️进程和线程、⭐️死锁、内存管理、操作系统等重点。",
+      "title": "操作系统面试题总结：进程线程、内存管理、文件系统与 I/O | JavaGuide 面试突击版"
+    },
+    "/database/mysql.html": {
+      "description": "MySQL高频面试题精讲：涵盖MySQL基础架构、InnoDB存储引擎、索引原理与B+树、事务ACID特性、隔离级别、MVCC多版本并发控制、redo log/undo log/binlog日志、行锁与表锁、慢查询优化等核心考点，一文速通大厂必考点。",
+      "title": "MySQL 面试题总结：索引、事务、MVCC、锁与日志 | JavaGuide 面试突击版"
+    },
+    "/database/redis.html": {
+      "description": "最新Redis面试题全解析：涵盖Redis事务原理、性能优化pipeline与Lua脚本、bigkey与hotkey处理、缓存穿透击穿雪崩应对方案、慢查询与内存碎片、Redis Sentinel哨兵与Cluster集群详解，助你高分通过后端面试。",
+      "title": "Redis 面试题总结：数据类型、持久化、缓存与集群 | JavaGuide 面试突击版"
+    },
+    "/distributed-system/distributed-system.html": {
+      "description": "分布式系统常见面试题总结：涵盖CAP/BASE理论、分布式锁、分布式ID、分布式事务、配置中心、API网关、RPC框架、ZooKeeper、分布式算法（Paxos/Raft/ZAB/Gossip）等核心知识点。内容覆盖分布式基础理论、分布式算法、分布式锁、分布式ID、分布式等重点。",
+      "title": "分布式系统面试题总结：CAP、分布式锁、事务、RPC 与 ZooKeeper | JavaGuide 面试突击版"
+    },
+    "/distributed-system/microservices-interview-questions.html": {
+      "description": "微服务常见面试题总结：涵盖单体与微服务选型、服务拆分、服务发现、API 网关、同步与异步通信、数据库拆分、Saga、Outbox、容错、探针、可观测性和迁移方案。内容覆盖微服务基础与选型、服务拆分、服务通信与基础设施、数据拆分与一致性、微服务等重点。",
+      "title": "微服务面试题总结：服务拆分、通信、数据一致性与可观测性 | JavaGuide 面试突击版"
+    },
+    "/high-availability/high-availability-system-interview-questions.html": {
+      "description": "高可用系统设计面试题总结，覆盖 SLA、可用性指标、单点故障、RTO/RPO、限流降级熔断、超时重试、接口幂等、性能压测、故障演练和容灾架构等高频考点。内容覆盖高可用基础、冗余与容灾、限流、降级与熔断、高可用等重点。结合 JavaGuide 面试突击版知识体系梳理 高可用 / High Availability Sy。",
+      "title": "高可用系统设计面试题总结：SLA、限流熔断、重试幂等与容灾 | JavaGuide 面试突击版"
+    },
+    "/high-performance/high-performance-system-interview-questions.html": {
+      "description": "高性能系统常见面试题总结：涵盖 CDN、负载均衡、读写分离、分库分表、SQL 优化、深度分页、冷热分离和高性能系统设计等核心知识点。内容覆盖回答高性能问题的通用思路、高性能基础、数据库性能优化、系统设计综合题、高性能等重点。结合 JavaGuide 面试突击版知识体系梳理 高性能 / High Performance。",
+      "title": "高性能系统面试题总结：CDN、负载均衡、分库分表与性能优化 | JavaGuide 面试突击版"
+    },
+    "/high-performance/message-queue-interview-questions.html": {
+      "description": "消息队列高频面试题总结：涵盖异步解耦、削峰填谷、消息可靠性、重复消费、顺序消息、消息积压，以及 Kafka、RocketMQ、RabbitMQ 和 Disruptor 等核心知识点。内容覆盖消息队列基础、消息可靠性与消费语义、Kafka、RocketMQ、消息队列等重点。",
+      "title": "消息队列面试题总结：可靠性、重复消费、顺序消息与消息积压 | JavaGuide 面试突击版"
+    },
+    "/home.html": {
+      "description": "JavaGuide 面试突击版首页聚合 Java 后端面试高频知识入口，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring 事务、微服务、消息队列、高性能、计算机基础、高可用、分布式、系统设计、认证授权和 Web 安全，适合校招社招面试前快速查缺补漏。",
+      "title": "JavaGuide 面试突击版（Java 后端面试题与复习指南） | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/how-to-handle-interview-nerves.html": {
+      "description": "面试太紧张怎么办：分享应对面试紧张情绪的实用技巧，包括调整心态、充分准备、模拟面试、遇到不会的问题如何处理，以及面试后复盘的方法。内容覆盖试着接受紧张情绪，调整心态、提前准备，减少不确定性、遇到不会的问题不要慌、面试结束后的复盘等重点。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / How To Ha。",
+      "title": "面试紧张怎么办？程序员缓解紧张与面试复盘指南 | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/hr-interview-questions.html": {
+      "description": "HR 面常见问题总结：整理 20 道 HR 面高频问题，包括 offer 情况、离职原因、职业规划、加班看法、薪资沟通、抗压能力等，帮助你更稳妥地通过 HR 面。内容覆盖⭐手里有几个 offer？、⭐谈谈你对跳槽的看法？、⭐谈谈上一份工作的离职原因？、⭐平时是怎么学习的？等重点。",
+      "title": "HR 面试常见问题与回答技巧：Offer、离职原因、薪资与职业规划 | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/internship-experience.html": {
+      "description": "校招没有实习经历怎么办：针对没有实习经验的应届生，详解如何通过补强项目经历、完善简历、准备技术面试三个方面来弥补，提升求职竞争力。内容覆盖补强项目经历、完善简历、准备技术面试、实习经历怎样写得更出彩？等重点。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Internship Experience.H。",
+      "title": "校招没有实习经历怎么办？项目、简历与技术面试准备指南 | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/interview-experience.html": {
+      "description": "优质Java后端面经汇总：精选30+篇高质量Java后端面经，涵盖校招社招、大厂中小厂，帮助你了解真实面试流程和常见问题，为面试做好充分准备。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Interview Experience.Html 的核心概念、常见问题和高频面试考点，适合后端开发者面试复习等。",
+      "title": "Java 后端优质面经汇总：校招、社招与大厂面试（付费） | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/java-roadmap.html": {
+      "description": "2026最新Java学习路线图：4万字详细讲解Java后端开发完整学习路径，从Java基础到进阶，涵盖Spring全家桶、MySQL、Redis、分布式微服务等技术栈，附配套学习资源推荐。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Java Roadmap.Html 的核心概念等核心内容。",
+      "title": "Java 后端学习路线：从基础到 Spring、数据库与微服务（4 万字） | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/key-points-of-interview.html": {
+      "description": "Java后端面试重点总结：系统梳理面试核心知识点优先级，包括Java基础、集合、并发、MySQL、Redis、Spring等必考内容，以及如何根据目标公司调整复习策略，高效准备八股文。内容覆盖Java 后端面试哪些知识点是重点？、如何更高效地准备八股文？、详细面试准备计划（后端通用）等重点。",
+      "title": "2026 Java 后端面试重点：Java、MySQL、Redis 与 Spring 复习顺序 | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/project-experience-guide.html": {
+      "description": "项目经验指南：针对应届生和程序员如何获取项目经验的完整指南，包括实战项目视频专栏、开源项目推荐、从头开始做项目、参加技术比赛等多种途径，以及如何优化项目让面试更有竞争力。内容覆盖没有项目经验怎么办?、有没有还不错的项目推荐？、我跟着视频做的项目会被面试官嫌弃不？等重点。",
+      "title": "程序员项目经验指南：项目选择、实战提升与面试准备 | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/resume-guide.html": {
+      "description": "程序员简历编写指南：涵盖简历模板推荐、简历排版技巧、个人信息填写、求职意向、教育经历、专业技能描述、项目经历撰写等核心内容，助你写出一份高质量的技术简历。内容覆盖简历模板、简历内容、STAR 法则和 FAB 法则、建议等重点。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Resume Guide.H。",
+      "title": "程序员简历编写指南：简历模板、项目经历与技能描述 | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/self-test-of-common-interview-questions.html": {
+      "description": "Java常见面试题自测：按照面试提问方式整理Java核心知识点的高频面试题，每道题都标注重要程度和提示信息，帮助你高效检验面试准备情况。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Self Test Of Common Interview Questions.Html 的核心概念等核心内容。",
+      "title": "Java 高频面试题自测：核心知识点查漏补缺（付费） | JavaGuide 面试突击版"
+    },
+    "/interview-preparation/teach-you-how-to-prepare-for-the-interview-hand-in-hand.html": {
+      "description": "如何高效准备Java面试：从求职导向学习、了解招聘时间、获取招聘信息、完善简历到技术面试准备的完整攻略，帮助程序员系统性地备战面试，少走弯路。内容覆盖尽早以求职为导向来学习、了解投递简历的黄金时间、知道如何获取招聘信息、多花点时间完善简历等重点。",
+      "title": "如何高效准备 Java 面试？简历、八股文与算法备战指南 | JavaGuide 面试突击版"
+    },
+    "/intro/faq.html": {
+      "description": "JavaGuide面试突击版常见问题解答：介绍为什么要单独制作面试突击版、如何获取最新版本PDF、如何学习本项目以及如何参与贡献等常见问题。内容覆盖为什么要再单独弄一个面试突击版？、如何获取最新版本？、如何学习本项目？、如何贡献？等重点。结合 JavaGuide 面试突击版知识体系梳理 项目介绍 / Faq.Html。",
+      "title": "JavaGuide 面试突击版常见问题：PDF 获取、学习方法与项目贡献 | JavaGuide 面试突击版"
+    },
+    "/java/": {
+      "description": "Java：结合 JavaGuide 面试突击版知识体系梳理 Java 的核心概念、常见问题和高频面试考点，适合后端开发者面试复习、快速定位重点内容和查缺补漏。",
+      "title": "Java | JavaGuide 面试突击版"
+    },
+    "/java/java-basis.html": {
+      "description": "系统梳理Java面试中最常考的基础知识与高频问题：涵盖JVM、JDK、JRE区别，字节码与编译解释执行机制，AOT与JIT对比及GraalVM，Oracle JDK与OpenJDK区别，8种基本数据类型与自动装箱、包装类型缓存机制，浮点数精度与BigDecimal，成员变量和局部变量、静态变量与方法，重载和重写等核心。",
+      "title": "Java 基础面试题总结：语法、面向对象、String、异常与反射 | JavaGuide 面试突击版"
+    },
+    "/java/java-collection.html": {
+      "description": "系统梳理Java集合框架常见知识点与高频面试题，覆盖List、Set、Queue、Map及其典型实现如ArrayList、LinkedList、HashSet、HashMap、ConcurrentHashMap、BlockingQueue等，并结合源码讲解扩容机制、时间复杂度等核心内容。",
+      "title": "Java 集合面试题总结：List、Set、Queue、Map 与源码 | JavaGuide 面试突击版"
+    },
+    "/java/java-concurrent.html": {
+      "description": "Java并发编程核心知识点与高频面试题总结：涵盖线程与进程、并发与并行、线程生命周期、死锁、synchronized、ReentrantLock、volatile、ThreadLocal、线程池、CAS、AQS等重要概念与实战应用。内容覆盖线程、多线程、⭐️死锁、⭐️JMM(Java 内存模型)、Java并发等重点。",
+      "title": "Java 并发面试题总结：JMM、锁、线程池、AQS 与虚拟线程 | JavaGuide 面试突击版"
+    },
+    "/java/java-jvm.html": {
+      "description": "JVM核心知识点与高频面试题精炼总结：涵盖内存区域划分、垃圾回收算法与收集器、类加载机制、双亲委派模型、G1/ZGC垃圾收集器、OutOfMemoryError排查、Heap Dump分析、JVM性能调优参数等，含图解与实战案例。内容覆盖Java 内存区域、JVM 垃圾回收、⭐️类加载过程、⭐️双亲委派模型等核心内容。",
+      "title": "JVM 面试题总结：内存区域、垃圾回收、类加载与问题排查 | JavaGuide 面试突击版"
+    },
+    "/java/java-new-features.html": {
+      "description": "系统梳理 Java 8 到 Java 26 的高频新特性面试题，涵盖 Lambda、Stream、Optional、模块化、var、Switch 表达式、文本块、Record、密封类、模式匹配、虚拟线程、Sequenced Collections、ScopedValue、HTTP/3 以及 JDK 升级注意事项。",
+      "title": "Java 新特性常见面试题总结：从 Java 8 到 Java 26 | JavaGuide 面试突击版"
+    },
+    "/other/test-development.html": {
+      "description": "测试开发高频面试题系统总结，覆盖测试开发基础、Bug处理与协作、测试用例设计、自动化测试、压力测试、白盒测试黑盒测试区别、端到端测试等实战问题与参考答案，适合冲击中大厂测开岗位的同学快速复盘与刷题。内容覆盖测试开发基础、Bug 处理与协作、测试用例、测试类型、测试开发等重点。",
+      "title": "测试开发面试题总结：测试用例、自动化测试、压测与 Bug 处理 | JavaGuide 面试突击版"
+    },
+    "/system-design/authentication-and-authorization-interview-questions.html": {
+      "description": "认证与授权常见面试题总结：涵盖 Cookie、Session、Token、JWT、OAuth 2.0、OIDC、SSO、RBAC、ABAC、对象级权限和多租户隔离等后端高频考点。内容覆盖认证与会话、JWT、OAuth 2.0、OIDC 与 SSO、权限控制、认证授权等重点。",
+      "title": "认证与授权常见面试题总结：Session、JWT、OAuth 2.0 与权限模型 | JavaGuide 面试突击版"
+    },
+    "/system-design/design-pattern.html": {
+      "description": "23种设计模式高频面试题精讲：涵盖创建型、结构型、行为型三大类设计模式详解，包含单例模式、工厂模式、观察者模式、策略模式等经典案例与UML类图，系统设计必备知识点速记。内容覆盖软件设计原则有哪些？、什么是设计模式？、设计模式的分类了解吗?、工厂模式、设计模式等重点。",
+      "title": "设计模式面试题总结：单例、工厂、代理、观察者与策略模式 | JavaGuide 面试突击版"
+    },
+    "/system-design/security-interview-questions.html": {
+      "description": "Web 安全常见面试题总结：涵盖 SQL 注入、XSS、CSRF、SSRF、CORS、HTTPS、密码存储、接口签名、文件上传、反序列化、密钥管理和安全响应等后端高频考点。内容覆盖输入与浏览器安全、接口与传输安全、密码、密钥与敏感数据、文件、依赖与运行安全、Web 安全等重点。",
+      "title": "Web 安全常见面试题总结：SQL 注入、XSS、CSRF、SSRF 与接口安全 | JavaGuide 面试突击版"
+    },
+    "/system-design/spring.html": {
+      "description": "系统梳理Spring和Spring Boot常见面试题与高频知识点，包括IoC与依赖注入原理、Bean的作用域与生命周期、AOP核心概念及通知类型、Spring MVC核心组件和请求处理流程、事务传播行为与隔离级别、循环依赖及三级缓存、@Transactional回滚规则等核心内容。",
+      "title": "Spring 与 Spring Boot 面试题总结：IoC、AOP、事务与自动配置 | JavaGuide 面试突击版"
+    },
+    "/system-design/system-design-and-scenario-questions.html": {
+      "description": "后端系统设计与场景面试题总结：涵盖需求澄清、容量估算、秒杀系统、流量突增、排行榜、缓存一致性、接口幂等、订单超时、短链、消息推送、大文件上传与海量数据处理。内容覆盖系统设计答题方法、高并发与热点场景、数据一致性与异步任务、常见业务场景题、系统设计等重点。",
+      "title": "系统设计与场景题总结：答题框架、秒杀、短链与数据一致性 | JavaGuide 面试突击版"
+    }
+  },
+  "new": {
+    "/real-interview-experience/dachang/2025-alibaba-taotian-1.html": {
+      "description": "一位应届生的阿里淘天 Java 后端一面复盘，按自我介绍、三道编程笔试和技术问答还原面试过程，整理 GET 与 POST、Java 反射和 SQL 优化等追问及参考答案。"
+    }
+  }
+}

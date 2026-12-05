@@ -1,6 +1,6 @@
 ---
-title: 优质面经汇总(付费)
-description: 优质Java后端面经汇总：精选15+篇高质量Java后端面经，涵盖校招社招、大厂中小厂，帮助你了解真实面试流程和常见问题，为面试做好充分准备。
+title: Java 后端优质面经汇总：校招、社招与大厂面试（付费）
+description: 优质Java后端面经汇总：精选30+篇高质量Java后端面经，涵盖校招社招、大厂中小厂，帮助你了解真实面试流程和常见问题，为面试做好充分准备。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Interview Experience.Html 的核心概念、常见问题和高频面试考点，适合后端开发者面试复习等。
 category: 知识星球
 icon: experience
 head:

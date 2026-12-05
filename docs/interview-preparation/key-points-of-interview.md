@@ -1,6 +1,6 @@
 ---
-title: Java后端面试重点总结
-description: Java后端面试重点总结：系统梳理面试核心知识点优先级，包括Java基础、集合、并发、MySQL、Redis、Spring等必考内容，以及如何根据目标公司调整复习策略，高效准备八股文。
+title: 2026 Java 后端面试重点：Java、MySQL、Redis 与 Spring 复习顺序
+description: Java后端面试重点总结：系统梳理面试核心知识点优先级，包括Java基础、集合、并发、MySQL、Redis、Spring等必考内容，以及如何根据目标公司调整复习策略，高效准备八股文。内容覆盖Java 后端面试哪些知识点是重点？、如何更高效地准备八股文？、详细面试准备计划（后端通用）等重点。
 category: 面试准备
 icon: star
 head:

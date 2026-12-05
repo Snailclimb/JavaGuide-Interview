@@ -1,7 +1,7 @@
 ---
 title: 消息队列面试题总结：可靠性、重复消费、顺序消息与消息积压
 shortTitle: 消息队列常见面试题总结
-description: 消息队列高频面试题总结：涵盖异步解耦、削峰填谷、消息可靠性、重复消费、顺序消息、消息积压，以及 Kafka、RocketMQ、RabbitMQ 和 Disruptor 等核心知识点。
+description: 消息队列高频面试题总结：涵盖异步解耦、削峰填谷、消息可靠性、重复消费、顺序消息、消息积压，以及 Kafka、RocketMQ、RabbitMQ 和 Disruptor 等核心知识点。内容覆盖消息队列基础、消息可靠性与消费语义、Kafka、RocketMQ、消息队列等重点。
 category: 高性能
 tag:
   - 消息队列

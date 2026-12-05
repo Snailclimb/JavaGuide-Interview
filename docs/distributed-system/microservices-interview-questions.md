@@ -1,7 +1,7 @@
 ---
 title: 微服务面试题总结：服务拆分、通信、数据一致性与可观测性
 shortTitle: 微服务常见面试题总结
-description: 微服务常见面试题总结：涵盖单体与微服务选型、服务拆分、服务发现、API 网关、同步与异步通信、数据库拆分、Saga、Outbox、容错、探针、可观测性和迁移方案。
+description: 微服务常见面试题总结：涵盖单体与微服务选型、服务拆分、服务发现、API 网关、同步与异步通信、数据库拆分、Saga、Outbox、容错、探针、可观测性和迁移方案。内容覆盖微服务基础与选型、服务拆分、服务通信与基础设施、数据拆分与一致性、微服务等重点。
 category: 分布式系统
 redirectFrom:
   - /system-design/microservices-interview-questions.html

@@ -1,6 +1,6 @@
 ---
-title: 常见面试题自测(付费)
-description: Java常见面试题自测：按照面试提问方式整理Java核心知识点的高频面试题，每道题都标注重要程度和提示信息，帮助你高效检验面试准备情况。
+title: Java 高频面试题自测：核心知识点查漏补缺（付费）
+description: Java常见面试题自测：按照面试提问方式整理Java核心知识点的高频面试题，每道题都标注重要程度和提示信息，帮助你高效检验面试准备情况。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Self Test Of Common Interview Questions.Html 的核心概念等核心内容。
 category: 知识星球
 icon: security-fill
 head:

@@ -1,6 +1,6 @@
 ---
-title: 计算机网络常见面试题总结
-description: 最新计算机网络高频面试题总结：OSI七层模型与TCP/IP四层模型详解、HTTP全版本对比、GET/POST区别、WebSocket实时通信、DNS解析流程，附图表与重点标注，一文搞定网络基础与应用层核心考点，快速备战后端面试。
+title: 计算机网络面试题总结：TCP/IP、HTTP、DNS 与 WebSocket
+description: 最新计算机网络高频面试题总结：OSI七层模型与TCP/IP四层模型详解、HTTP全版本对比、GET/POST区别、WebSocket实时通信、DNS解析流程，附图表与重点标注，一文搞定网络基础与应用层核心考点，快速备战后端面试。内容覆盖计算机网络基础、HTTP、WebSocket、PING、计算机网络等重点。
 category: 计算机基础
 tag:
   - 计算机网络
