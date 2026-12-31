@@ -7,6 +7,14 @@ import sidebar from "./sidebar/index.js";
 
 const __dirname = getDirname(import.meta.url);
 const siteUrl = "https://interview.javaguide.cn";
+const canonicalOverrides = new Map([
+  [
+    "/interview-preparation/pdf-interview-javaguide.html",
+    "https://javaguide.cn/interview-preparation/pdf-interview-javaguide.html",
+  ],
+]);
+const getCanonicalUrl = (page) =>
+  canonicalOverrides.get(page.path) ?? `${siteUrl}${page.path}`;
 const docsearchAppId = process.env.DOCSEARCH_APP_ID;
 const docsearchApiKey = process.env.DOCSEARCH_API_KEY;
 const docsearchIndexName = process.env.DOCSEARCH_INDEX_NAME;
@@ -23,21 +31,37 @@ const docsearchOptions =
         },
       }
     : null;
-const MIN_META_DESCRIPTION_LENGTH = 120;
+const MIN_META_DESCRIPTION_LENGTH = 150;
 const MAX_META_DESCRIPTION_LENGTH = 160;
+const MIN_COMPLETE_DESCRIPTION_LENGTH = 120;
+const genericHeaderTitles = new Set([
+  "前言",
+  "总结",
+  "结语",
+  "写在最后",
+  "参考资料",
+  "相关阅读",
+]);
 
 const segmentDisplayNames = {
   algorithms: "算法",
+  "authentication-and-authorization-interview-questions": "认证与授权",
   "cs-basics": "计算机基础",
   "data-structure": "数据结构",
   database: "数据库",
   dachang: "大厂面经",
+  "design-pattern": "设计模式",
   "distributed-system": "分布式系统",
   "high-availability": "高可用",
+  "high-performance": "高性能",
   "interview-preparation": "面试准备",
   intro: "项目介绍",
   java: "Java",
   jvm: "JVM",
+  linux: "Linux",
+  "linux-interview-questions": "Linux",
+  "message-queue-interview-questions": "消息队列",
+  "microservices-interview-questions": "微服务",
   mysql: "MySQL",
   network: "计算机网络",
   operating: "操作系统",
@@ -45,7 +69,9 @@ const segmentDisplayNames = {
   other: "测试开发",
   redis: "Redis",
   "real-interview-experience": "真实面经",
+  "security-interview-questions": "Web 安全",
   spring: "Spring",
+  "spring-transaction-interview-questions": "Spring 事务",
   "system-design": "系统设计",
 };
 
@@ -78,7 +104,7 @@ const getPathTopic = (page) =>
 const getHeaderTitles = (page) =>
   toArray(page.headers)
     .map(({ title }) => normalizeDescriptionText(title))
-    .filter(Boolean)
+    .filter((title) => title && !genericHeaderTitles.has(title))
     .slice(0, 4);
 
 const getPageText = (page, app) =>
@@ -105,7 +131,7 @@ const trimDescription = (description) => {
     trimmed.lastIndexOf("；"),
   );
 
-  if (lastStop >= MIN_META_DESCRIPTION_LENGTH - 5)
+  if (lastStop >= MIN_COMPLETE_DESCRIPTION_LENGTH)
     return trimmed.slice(0, lastStop + 1);
 
   const lastSoftStop = Math.max(
@@ -114,7 +140,7 @@ const trimDescription = (description) => {
     trimmed.lastIndexOf(","),
   );
 
-  if (lastSoftStop >= MIN_META_DESCRIPTION_LENGTH - 5) {
+  if (lastSoftStop >= MIN_COMPLETE_DESCRIPTION_LENGTH) {
     const base = trimmed.slice(0, lastSoftStop).replace(/[，、,;\s]+$/, "");
     const result = `${base}等核心内容。`;
 
@@ -136,12 +162,12 @@ const buildSeoDescription = (page, app) => {
 
   if (page.path === "/")
     return trimDescription(
-      "JavaGuide 面试突击版是一份面向 Java 后端面试和后端通用面试的快速复习指南，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、计算机网络、操作系统、数据结构与算法、分布式、高可用和系统设计等高频考点。",
+      "JavaGuide 面试突击版是一份面向 Java 后端面试和后端通用面试的快速复习指南，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、Spring 事务、微服务、消息队列、高性能、计算机基础、分布式、高可用、系统设计、认证授权和 Web 安全等高频考点。",
     );
 
   if (page.path === "/home.html")
     return trimDescription(
-      "JavaGuide 面试突击版首页聚合 Java 后端面试高频知识入口，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、计算机基础、高可用、分布式和系统设计，适合校招社招面试前快速查缺补漏。",
+      "JavaGuide 面试突击版首页聚合 Java 后端面试高频知识入口，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring 事务、微服务、消息队列、高性能、计算机基础、高可用、分布式、系统设计、认证授权和 Web 安全，适合校招社招面试前快速查缺补漏。",
     );
 
   if (page.path === "/404.html")
@@ -158,12 +184,14 @@ const buildSeoDescription = (page, app) => {
     .filter(Boolean)
     .slice(0, 4);
   const headers = getHeaderTitles(page);
-  const focusItems = [...headers, ...tags].filter(Boolean).slice(0, 5);
+  const focusItems = [...new Set([...headers, ...tags])]
+    .filter((item) => item && item !== title)
+    .slice(0, 5);
   const topic = getPathTopic(page) || title || category[0] || "JavaGuide";
   const pageText = getPageText(page, app);
   const parts = [
     existingDescription || (title ? `${title}：` : ""),
-    focusItems.length ? `重点围绕 ${focusItems.join("、")} 等内容展开。` : "",
+    focusItems.length ? `内容覆盖${focusItems.join("、")}等重点。` : "",
     `结合 JavaGuide 面试突击版知识体系梳理 ${topic} 的核心概念、常见问题和高频面试考点，适合后端开发者面试复习、快速定位重点内容和查缺补漏。`,
     pageText && !existingDescription.includes(pageText.slice(0, 24))
       ? pageText
@@ -189,6 +217,7 @@ export default hopeTheme({
   docsDir: "docs",
   pure: true,
   focus: false,
+  print: false,
   breadcrumb: false,
   navbar,
   sidebar,
@@ -221,14 +250,9 @@ export default hopeTheme({
   plugins: {
     blog: true,
 
-    copyright: {
-      author: "JavaGuide(javaguide.cn)",
-      license: "MIT",
-      triggerLength: 100,
-      maxLength: 700,
-      canonical: "https://interview.javaguide.cn/",
-      global: true,
-    },
+    // The upstream copyright plugin can throw during hydration if `#app` is unavailable.
+    // Keep it disabled until the plugin adds a null-safe mount path.
+    copyright: false,
 
     feed: {
       atom: true,
@@ -241,7 +265,7 @@ export default hopeTheme({
     },
 
     seo: {
-      canonical: siteUrl,
+      canonical: getCanonicalUrl,
       fallBackImage: `${siteUrl}/logo.png`,
       ogp: (ogp, page, app) => ({
         ...ogp,
@@ -266,7 +290,7 @@ export default hopeTheme({
               url: `${siteUrl}/`,
               inLanguage: "zh-CN",
               description:
-                "JavaGuide 面试突击版是一份 Java 后端面试和后端通用面试快速复习指南，覆盖 Java、MySQL、Redis、Spring、计算机基础、分布式、高可用和系统设计等核心考点。",
+                "JavaGuide 面试突击版是一份 Java 后端面试和后端通用面试快速复习指南，覆盖 Java、MySQL、Redis、Spring、微服务、消息队列、高性能、计算机基础、分布式、高可用、系统设计、认证授权和 Web 安全等核心考点。",
               publisher: {
                 "@type": "Person",
                 name: "Guide",
@@ -323,14 +347,38 @@ export default hopeTheme({
                 {
                   "@type": "ListItem",
                   position: 7,
-                  name: "计算机网络常见面试题总结",
-                  url: `${siteUrl}/cs-basics/network.html`,
+                  name: "Spring 与 Spring Boot 常见面试题总结",
+                  url: `${siteUrl}/system-design/spring.html`,
                 },
                 {
                   "@type": "ListItem",
                   position: 8,
+                  name: "分布式系统常见面试题总结",
+                  url: `${siteUrl}/distributed-system/distributed-system.html`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 9,
+                  name: "消息队列常见面试题总结",
+                  url: `${siteUrl}/high-performance/message-queue-interview-questions.html`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 10,
+                  name: "高性能系统常见面试题总结",
+                  url: `${siteUrl}/high-performance/high-performance-system-interview-questions.html`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 11,
                   name: "高可用系统设计常见面试题总结",
                   url: `${siteUrl}/high-availability/high-availability-system-interview-questions.html`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 12,
+                  name: "系统设计与场景题总结",
+                  url: `${siteUrl}/system-design/system-design-and-scenario-questions.html`,
                 },
               ],
             }),
@@ -339,7 +387,7 @@ export default hopeTheme({
     },
 
     icon: {
-      assets: "//at.alicdn.com/t/c/font_2922463_o9q9dxmps9.css",
+      assets: "iconify",
     },
 
     // 申请到 DocSearch Search-Only Key 后配置环境变量；写入索引用 Admin Key 走本地脚本。

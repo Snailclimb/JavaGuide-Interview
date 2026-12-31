@@ -27,6 +27,6 @@ head:
 
 ![](https://img-blog.csdnimg.cn/8a6d676d7f904ec687cb1918d8b88939.png)
 
-<div align="center">   
+<div align="center">
     <img src="https://oss.javaguide.cn/github/javaguide/gongzhonghaoxuanchuan.png" style="margin: 0 auto;" />  
 </div>

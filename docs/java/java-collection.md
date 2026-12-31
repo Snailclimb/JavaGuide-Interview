@@ -274,11 +274,15 @@ final void checkForComodification() {
 
 > Fail-safe systems take a different approach, aiming to recover and continue even in the face of unexpected conditions. This makes them particularly suited for uncertain or volatile environments.
 
-该思想常运用于并发容器，最经典的实现就是`CopyOnWriteArrayList`的实现，通过写时复制的思想保证在进行修改操作时复制出一份快照，基于这份快照完成添加或者删除操作后，将`CopyOnWriteArrayList`底层的数组引用指向这个新的数组空间，由此避免迭代时被并发修改所干扰所导致并发操作安全问题，当然这种做法也存在缺点，即进行遍历操作时无法获得实时结果：
+`CopyOnWriteArrayList` 的迭代器在创建时保存当时的数组引用。调用 `add(C)` 时，列表复制原数组，加入 C，再将底层引用指向新数组。已创建的迭代器仍然读取原数组。
 
-![img](https://oss.javaguide.cn/github/javaguide/java/collection/fail-fast-and-fail-safe-copyonwritearraylist.png)
+::: center
 
-对应我们也给出`CopyOnWriteArrayList`实现`fail-safe`的核心代码，可以看到它的实现就是通过`getArray`获取数组引用然后通过`Arrays.copyOf`得到一个数组的快照，基于这个快照完成添加操作后，修改底层`array`变量指向的引用地址由此完成写时复制：
+![添加 C 后，旧迭代器仍读到 A、B，新迭代器可以读到 A、B、C](https://oss.javaguide.cn/github/javaguide/java/collection/cow-iterator-snapshots.svg)
+
+:::
+
+下面是 `add` 的核心代码。`Arrays.copyOf` 负责复制数组，`setArray` 发布新数组。两次迭代看到的内容取决于各自创建迭代器的时间。
 
 ```java
 public boolean add(E e) {
@@ -581,11 +585,11 @@ static final int tableSizeFor(int cap) {
 
 如果你看过 `HashSet` 源码的话就应该知道：`HashSet` 底层就是基于 `HashMap` 实现的。（`HashSet` 的源码非常非常少，因为除了 `clone()`、`writeObject()`、`readObject()`是 `HashSet` 自己不得不实现之外，其他方法都是直接调用 `HashMap` 中的方法。
 
-|               `HashMap`                |                          `HashSet`                           |
-| :------------------------------------: | :----------------------------------------------------------: |
-|           实现了 `Map` 接口            |                       实现 `Set` 接口                        |
-|               存储键值对               |                          仅存储对象                          |
-|     调用 `put()`向 map 中添加元素      |             调用 `add()`方法向 `Set` 中添加元素              |
+|               `HashMap`                |                                                        `HashSet`                                                         |
+| :------------------------------------: | :----------------------------------------------------------------------------------------------------------------------: |
+|           实现了 `Map` 接口            |                                                     实现 `Set` 接口                                                      |
+|               存储键值对               |                                                        仅存储对象                                                        |
+|     调用 `put()`向 map 中添加元素      |                                           调用 `add()`方法向 `Set` 中添加元素                                            |
 | `HashMap` 使用键（Key）计算 `hashcode` | `HashSet` 使用成员对象来计算 `hashcode` 值，对于两个对象来说 `hashcode` 可能相同，所以`equals()`方法用来判断对象的相等性 |
 
 ### ⭐️HashMap 和 TreeMap 区别
@@ -985,13 +989,17 @@ Test.parallelStream     avgt    5   186345456.667 ±  3210435.590  ns/op
 
 `Segment` 数组中的每个元素包含一个 `HashEntry` 数组，每个 `HashEntry` 数组属于链表结构。
 
-**JDK1.8 的 ConcurrentHashMap**：
+<span id="concurrent-map-write-bins" style="position: relative; top: -7rem"></span>**JDK 8 的 ConcurrentHashMap** 在没有扩容的情况下，会按桶的状态选择写入方式。
 
-![Java8 ConcurrentHashMap 存储结构](https://oss.javaguide.cn/github/javaguide/java/collection/java8_concurrenthashmap.png)
+::: center
 
-JDK1.8 的 `ConcurrentHashMap` 不再是 **Segment 数组 + HashEntry 数组 + 链表**，而是 **Node 数组 + 链表 / 红黑树**。不过，Node 只能用于链表的情况，红黑树的情况需要使用 **`TreeNode`**。当冲突链表达到一定长度时，链表会转换成红黑树。
+![JDK 8 ConcurrentHashMap 写入时，空桶通过 CAS 安装首节点，非空桶锁住桶头并复核后更新](https://oss.javaguide.cn/github/javaguide/java/collection/concurrent-map-write-bins.svg)
 
-`TreeNode`是存储红黑树节点，被`TreeBin`包装。`TreeBin`通过`root`属性维护红黑树的根结点，因为红黑树在旋转的时候，根结点可能会被它原来的子节点替换掉，在这个时间点，如果有其他线程要写这棵红黑树就会发生线程不安全问题，所以在 `ConcurrentHashMap` 中`TreeBin`通过`waiter`属性维护当前使用这棵红黑树的线程，来防止其他线程的进入。
+:::
+
+JDK 8 使用 `Node` 数组组织各个桶。空桶可以通过 CAS 安装首节点。写入已有链表的桶时，线程会锁住桶头并复核它是否仍在原位置，然后再遍历链表。
+
+树化后，桶头是 `TreeBin`，它的 `root` 字段指向红黑树的根节点。写线程锁住并复核桶头后，通过 `putTreeVal` 更新树。下面代码里的 `waiter` 记录等待获取树写锁的线程。
 
 ```java
 static final class TreeBin<K,V> extends Node<K,V> {
@@ -1009,7 +1017,7 @@ static final class TreeBin<K,V> extends Node<K,V> {
 
 ### ⭐️ConcurrentHashMap 线程安全的具体实现方式/底层具体实现
 
-#### JDK1.8 之前
+#### JDK 1.8 之前的 ConcurrentHashMap
 
 ![Java7 ConcurrentHashMap 存储结构](https://oss.javaguide.cn/github/javaguide/java/collection/java7_concurrenthashmap.png)
 
@@ -1028,20 +1036,20 @@ static class Segment<K,V> extends ReentrantLock implements Serializable {
 
 `Segment` 的结构和 `HashMap` 类似，是一种数组和链表结构，一个 `Segment` 包含一个 `HashEntry` 数组，每个 `HashEntry` 是一个链表结构的元素，每个 `Segment` 守护着一个 `HashEntry` 数组里的元素，当对 `HashEntry` 数组的数据进行修改时，必须首先获得对应的 `Segment` 的锁。也就是说，对同一 `Segment` 的并发写入会被阻塞，不同 `Segment` 的写入是可以并发执行的。
 
-#### JDK1.8 之后
+#### JDK 1.8 之后的 ConcurrentHashMap
 
-![Java8 ConcurrentHashMap 存储结构](https://oss.javaguide.cn/github/javaguide/java/collection/java8_concurrenthashmap.png)
+[回看 JDK 8 中空桶、链表桶和树桶的写入过程](#concurrent-map-write-bins)。
 
 Java 8 几乎完全重写了 `ConcurrentHashMap`，代码量从原来 Java 7 中的 1000 多行，变成了现在的 6000 多行。
 
-`ConcurrentHashMap` 取消了 `Segment` 分段锁，采用 `Node + CAS + synchronized` 来保证并发安全。数据结构跟 `HashMap` 1.8 的结构类似，数组+链表/红黑二叉树。Java 8 在链表长度超过一定阈值（8）时将链表（寻址时间复杂度为 O(N)）转换为红黑树（寻址时间复杂度为 O(log(N))）。
+JDK 8 的 `ConcurrentHashMap` 使用 `Node` 数组、CAS 和 `synchronized` 保证并发更新的安全。向已有 8 个节点的链表追加新节点时，如果数组长度小于 64，会优先尝试扩容。只有数组长度至少为 64 时，才会尝试把链表转成红黑树。
 
 Java 8 中，锁粒度更细，更新非空桶时通常使用 `synchronized` 锁定桶的首节点，不同桶上的更新通常可以并行执行，读取操作也不会使用这些桶锁。
 
 ### ⭐️JDK 1.7 和 JDK 1.8 的 ConcurrentHashMap 实现有什么不同？
 
-- **线程安全实现方式**：JDK 1.7 采用 `Segment` 分段锁来保证安全， `Segment` 是继承自 `ReentrantLock`。JDK1.8 放弃了 `Segment` 分段锁的设计，采用 `Node + CAS + synchronized` 保证线程安全，锁粒度更细，`synchronized` 只锁定当前链表或红黑二叉树的首节点。
-- **Hash 碰撞解决方法** : JDK 1.7 采用拉链法，JDK1.8 采用拉链法结合红黑树（链表长度超过一定阈值时，将链表转换为红黑树）。
+- **线程安全实现方式**：JDK 7 使用继承自 `ReentrantLock` 的 `Segment` 实现分段锁。JDK 8 写入空桶时通过 CAS 安装首节点。更新已有链表或红黑树时，先用 `synchronized` 锁住链表头节点或 `TreeBin`，再复核它是否仍是该桶的桶头。
+- **Hash 碰撞解决方法**：JDK 7 采用拉链法。JDK 8 在链表长度和数组容量都满足条件时，还可以将链表转成红黑树。
 - **并发度**：JDK 1.7 并发更新主要受 `Segment` 数量限制，默认是 16。JDK 1.8 不再使用固定数量的 `Segment`，不同桶上的更新通常可以并行执行。
 
 ### ConcurrentHashMap 为什么 key 和 value 不能为 null？
@@ -1127,6 +1135,6 @@ map.computeIfAbsent(key, k -> anotherValue);
 
 很多同学可能会说了，这种情况也能加锁同步呀！确实可以，但不建议使用加锁的同步机制，违背了使用 `ConcurrentHashMap` 的初衷。在使用 `ConcurrentHashMap` 的时候，尽量使用这些原子性的复合操作方法来保证原子性。
 
-<div align="center">   
+<div align="center">
     <img src="https://oss.javaguide.cn/github/javaguide/gongzhonghaoxuanchuan.png" style="margin: 0 auto;" />  
 </div>

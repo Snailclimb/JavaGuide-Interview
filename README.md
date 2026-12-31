@@ -1,3 +1,5 @@
+# JavaGuide 面试突击版
+
 ## 项目介绍
 
 - 这是 [JavaGuide](https://javaguide.cn/) 面试突击版本，适合突击面试的小伙伴。并且，提供了 PDF 下载，方便大家离线阅读/打印，阅读体验非常高。
@@ -6,15 +8,17 @@
 
 ## Java
 
--  [Java基础常见面试题总结](./docs/java/java-basis.md)
--  [Java集合常见面试题总结](./docs/java/java-collection.md)
--  [Java并发常见面试题总结](./docs/java/java-concurrent.md)
--  [JVM常见面试题总结](./docs/java/java-jvm.md)
+- [Java基础常见面试题总结](./docs/java/java-basis.md)
+- [Java新特性常见面试题总结](./docs/java/java-new-features.md)
+- [Java集合常见面试题总结](./docs/java/java-collection.md)
+- [Java并发常见面试题总结](./docs/java/java-concurrent.md)
+- [JVM常见面试题总结](./docs/java/java-jvm.md)
 
 ## 计算机基础
 
 - [计算机网络常见面试题总结](./docs/cs-basics/network.md)
 - [操作系统常见面试题总结](./docs/cs-basics/operating-system.md)
+- [Linux常见面试题总结](./docs/cs-basics/linux-interview-questions.md)
 - [数据结构常见面试题总结](./docs/cs-basics/data-structure.md)
 - [算法常见面试题总结](./docs/cs-basics/algorithms.md)
 
@@ -25,8 +29,17 @@
 
 ## 系统设计
 
+- [系统设计与场景题总结](./docs/system-design/system-design-and-scenario-questions.md)
+- **重点推荐：[《后端面试高频系统设计&场景题》](https://javaguide.cn/zhuanlan/back-end-interview-high-frequency-system-design-and-scenario-questions.html)**（30+ 道高频题，覆盖系统设计案例、业务场景、认证风控、海量数据与分布式一致性）
+- [认证与授权常见面试题总结](./docs/system-design/authentication-and-authorization-interview-questions.md)
+- [Web 安全常见面试题总结](./docs/system-design/security-interview-questions.md)
 - [Spring和Spring Boot常见面试题总结](./docs/system-design/spring.md)
 - [设计模式常见面试题总结](./docs/system-design/design-pattern.md)
+
+## 高性能
+
+- [高性能系统常见面试题总结](./docs/high-performance/high-performance-system-interview-questions.md)
+- [消息队列常见面试题总结](./docs/high-performance/message-queue-interview-questions.md)
 
 ## 高可用
 
@@ -35,6 +48,7 @@
 ## 分布式系统
 
 - [分布式系统常见面试题总结](./docs/distributed-system/distributed-system.md)
+- [微服务常见面试题总结](./docs/distributed-system/microservices-interview-questions.md)
 
 ## 测试开发
 

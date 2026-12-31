@@ -33,6 +33,6 @@ head:
 
 ![面试指北 - 算法准备](https://oss.javaguide.cn/javamianshizhibei/algorithm-preparation.png)
 
-<div align="center">   
+<div align="center">
     <img src="https://oss.javaguide.cn/github/javaguide/gongzhonghaoxuanchuan.png" style="margin: 0 auto;" />  
 </div>

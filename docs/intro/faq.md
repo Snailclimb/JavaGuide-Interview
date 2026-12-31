@@ -34,8 +34,8 @@ JavaGuide 已经有了在线阅读版本（地址：[javaguide.cn](https://javag
 
 大家阅读过程中如果遇到错误或者可以完善的地方，可以在 Github/Gitee 的 issue 区与我交流：
 
-- Github：https://github.com/Snailclimb/JavaGuide-Interview
-- Gitee：https://gitee.com/SnailClimb/JavaGuide-Interview
+- [GitHub](https://github.com/Snailclimb/JavaGuide-Interview)
+- [Gitee](https://gitee.com/SnailClimb/JavaGuide-Interview)
 
 或者，你可以通过邮箱 _koushuangbwcx@163.com_ 与我交流。
 
@@ -51,4 +51,4 @@ JavaGuide 已经有了在线阅读版本（地址：[javaguide.cn](https://javag
 
 ⭐️**多次参与贡献，有机会获得现金、键盘、耳机、鼠标等奖励！**
 
-------
+---

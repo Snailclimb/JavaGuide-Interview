@@ -23,7 +23,7 @@ head:
 - [CAP 理论和 BASE 理论解读](https://javaguide.cn/distributed-system/protocol/cap-and-base-theorem.html)
 - [Paxos 算法解读](https://javaguide.cn/distributed-system/protocol/paxos-algorithm.html)
 - [Raft 算法解读](https://javaguide.cn/distributed-system/protocol/raft-algorithm.html)
-- [ZAB 协议详解](https://javaguide.cn/distributed-system/protocol/zab.html) 
+- [ZAB 协议详解](https://javaguide.cn/distributed-system/protocol/zab.html)
 - [Gossip 协议详解](https://javaguide.cn/distributed-system/protocol/gossip-protocol.html)
 - [一致性哈希算法详解](https://javaguide.cn/distributed-system/protocol/consistent-hashing.html)
 
@@ -127,7 +127,7 @@ BASE 是在大规模分布式业务中放宽即时一致性、接受中间状态
    - 放弃强一致性后，系统如何达到收敛？答案是**最终一致性**
    - 因此，BASE 理论（特别是最终一致性）是 AP 架构在工程实践中**必须采用**的指导原则
 
-3. **误解产生的根源**：很多人把"BASE 与 AP 相关"误解为"BASE 是 CAP 的补充"。实际上：
+3. **误解产生的根源**：很多人把“BASE 与 AP 相关”误解为“BASE 是 CAP 的补充”。实际上：
    - **BASE 不是对 CAP 理论的补充或修正**
    - **BASE 是 AP 架构选择的工程实践指南**——当你选择了 AP，BASE 告诉你如何在工程实践中让系统最终达到一致
 
@@ -271,12 +271,18 @@ Multi-Paxos 的核心优化思想是**复用 Leader**：通过 Basic Paxos 选�
 
 **两种模式**：
 
-- **消息广播模式**：正常处理写请求，类似简化版 2PC。Leader 将请求转化为事务提案，发送给所有 Follower，收到半数以上 ACK 后提交。
-- **崩溃恢复模式**：Leader 选举 + 数据同步。当 Leader 宕机或重启时，集群进入恢复模式。
+- **消息广播模式**：Leader 发出事务提案。以默认的多数派配置为例，包括 Leader 在内，超过半数的投票节点确认后即可提交。
+- **崩溃恢复模式**：选出新 Leader 后还要确认新纪元并同步历史。同步确认达到法定人数后，集群才能恢复广播。
 
 ![ZAB 消息广播模式](https://oss.javaguide.cn/github/javaguide/distributed-system/protocol/zab-message-broadcast-flow.png)
 
-![zab-crash-recovery-flow](https://oss.javaguide.cn/github/javaguide/distributed-system/protocol/zab-crash-recovery-flow.png)
+选出新 Leader 后，集群还要确认新纪元并同步历史数据，才能恢复广播。下图以一个 Follower 为例展示这个过程。
+
+::: center
+
+![ZAB 选出新 Leader 后确认新纪元、同步历史，收到法定人数的确认后恢复广播](https://oss.javaguide.cn/github/javaguide/distributed-system/protocol/zab-recovery-quorum.svg)
+
+:::
 
 ### ZAB 的 ZXID 结构？
 
@@ -284,7 +290,7 @@ Multi-Paxos 的核心优化思想是**复用 Leader**：通过 Basic Paxos 选�
 
 ZXID 是一个 64 位的长整型（long）：
 
-- **高 32 位（Epoch 纪元）：** 代表当前 Leader 的任期年代。当选出一个新的 Leader 时，Epoch 就会在前一个的基础上加 1。这相当于朝代更替。
+- **高 32 位（Epoch，纪元）**：新 Leader 收到法定数量的投票节点报告后，提出的新纪元号必须大于这些节点已接受的最大纪元号。
 - **低 32 位（事务 ID）：** 一个简单的递增计数器。针对客户端的每一个写请求，计数器都会加 1。新 Leader 上位时，这个低 32 位会被清零重置。
 
 ![ZXID 结构](https://oss.javaguide.cn/github/javaguide/distributed-system/protocol/zab-zxid-structure.png)
@@ -485,11 +491,15 @@ OK
 
 Redisson 是一个开源的 Java 语言 Redis 客户端，提供了很多开箱即用的功能，不仅仅包括多种分布式锁的实现。并且，Redisson 还支持 Redis 单机、Redis Sentinel、Redis Cluster 等多种部署架构。
 
-Redisson 中的分布式锁自带自动续期机制，使用起来非常简单，原理也比较简单，其提供了一个专门用来监控和续期锁的 **Watch Dog（ 看门狗）**，如果操作共享资源的线程还未执行完成的话，Watch Dog 会不断地延长锁的过期时间，进而保证锁不会因为超时而被释放。
+以 [Redisson 3.17.6](https://github.com/redisson/redisson/releases/tag/redisson-3.17.6) 的可重入锁 `RLock` 为例，调用 `lock()` 时没有指定租期，**Watch Dog（看门狗）** 会在持锁期间尝试自动续期。若客户端长时间停顿，没能在锁过期前续期，锁仍可能失效。
 
-![Redisson 看门狗自动续期](https://oss.javaguide.cn/github/javaguide/distributed-system/distributed-lock/distributed-lock-redisson-renew-expiration.png)
+::: center
 
-看门狗名字的由来于 `getLockWatchdogTimeout()` 方法，这个方法返回的是看门狗给锁续期的过期时间，默认为 30 秒（[redisson-3.17.6](https://github.com/redisson/redisson/releases/tag/redisson-3.17.6)）。
+![Redisson 看门狗在约第 10 秒和第 20 秒续期，第 25 秒完全解锁后停止续期](https://oss.javaguide.cn/github/javaguide/distributed-system/watchdog-lease-clock.svg)
+
+:::
+
+图中每次续期成功后，锁的剩余有效期都会重置为 30 秒。这个默认值由 `lockWatchdogTimeout` 配置。
 
 ```java
 //默认 30秒，支持修改
@@ -539,7 +549,7 @@ private void renewExpiration() {
     }
 ```
 
-默认情况下，每过 10 秒，看门狗就会执行续期操作，将锁的超时时间设置为 30 秒。看门狗续期前也会先判断是否需要执行续期操作，需要才会执行续期，否则取消续期操作。
+看门狗按超时时间的三分之一安排下一次续期，默认约为 10 秒。续期时会先核对锁的持有者。如果锁已不属于原线程，就停止续期。
 
 Watch Dog 通过调用 `renewExpirationAsync()` 方法实现锁的异步续期：
 
@@ -688,13 +698,13 @@ Redlock 的安全性依赖独立节点、超时、时钟漂移和操作耗时等
 
 ### ⭐️常见分布式ID生成方案对比？
 
-| **方案**       | **性能** | **有序性** | **运维成本** | **适用场景**                            |
-| -------------- | -------- | ---------- | ------------ | --------------------------------------- |
-| **数据库自增** | 中       | 单实例递增     | 低           | 单库或低并发场景；多库需分段并处理可用性       |
-| **号段模式**   | 高       | 趋势递增       | 中           | 高并发业务；需高可用发号和号段预加载           |
+| **方案**       | **性能** | **有序性**     | **运维成本** | **适用场景**                                    |
+| -------------- | -------- | -------------- | ------------ | ----------------------------------------------- |
+| **数据库自增** | 中       | 单实例递增     | 低           | 单库或低并发场景；多库需分段并处理可用性        |
+| **号段模式**   | 高       | 趋势递增       | 中           | 高并发业务；需高可用发号和号段预加载            |
 | **Redis INCR** | 高       | 单主视角递增   | 中           | 已有 Redis 且能处理持久化、切换回退和号段预分配 |
-| **Snowflake**  | 高       | 单节点趋势递增 | 中           | 可分配唯一 Worker ID 并妥善处理时钟回拨        |
-| **UUID v7**    | 高       | 大体按时间排序 | 低           | 去中心化生成；仍需考虑索引宽度和同毫秒排序语义 |
+| **Snowflake**  | 高       | 单节点趋势递增 | 中           | 可分配唯一 Worker ID 并妥善处理时钟回拨         |
+| **UUID v7**    | 高       | 大体按时间排序 | 低           | 去中心化生成；仍需考虑索引宽度和同毫秒排序语义  |
 
 ### ⭐️Snowflake 雪花算法的组成结构？
 
@@ -706,12 +716,12 @@ Snowflake 是 Twitter 开源的分布式 ID 生成算法。Snowflake 由 64 bit 
 
 **结构详解**：
 
-| 部分   | 位数    | 说明                                               |
-| ------ | ------- | -------------------------------------------------- |
-| 符号位 | 1 bit   | 始终为 0，代表生成的 ID 为正数                     |
-| 时间戳 | 41 bits | 相对时间戳（距自定义基点的毫秒数），可支撑约 69 年 |
+| 部分   | 位数    | 说明                                                   |
+| ------ | ------- | ------------------------------------------------------ |
+| 符号位 | 1 bit   | 始终为 0，代表生成的 ID 为正数                         |
+| 时间戳 | 41 bits | 相对时间戳（距自定义基点的毫秒数），可支撑约 69 年     |
 | 机器ID | 10 bits | 原版用于区分生成节点，可按部署拓扑划分，不固定要求 5+5 |
-| 序列号 | 12 bits | 单机每毫秒最多生成 4096 个 ID                      |
+| 序列号 | 12 bits | 单机每毫秒最多生成 4096 个 ID                          |
 
 **理论峰值**：单机每毫秒 4096 个 ID，即单机每秒约 400 万 ID。
 
@@ -786,14 +796,14 @@ TCC 的三个典型异常是：Cancel 先于 Try 到达的**空回滚**、Try �
 
 ### 常见配置中心有哪些？如何选择
 
-| 功能         | Apollo           | Nacos              | Spring Cloud Config |
-| ------------ | ---------------- | ------------------ | ------------------- |
-| 配置界面     | 支持（功能完善） | 支持               | 无（通过 Git 操作） |
-| 变更通知     | HTTP 长轮询      | 1.x 长轮询 / 2.x gRPC | 通常配合 Bus/刷新机制 |
-| 灰度发布     | 支持             | 取决于版本与用法      | 需借助发布流程         |
-| 权限管理     | 支持             | 取决于部署和鉴权配置  | 依赖 Git 与外围平台     |
-| 版本管理     | 原生支持         | 原生支持           | 依赖 Git            |
-| 部署复杂度   | 较高             | 简单               | 最简单              |
+| 功能       | Apollo           | Nacos                 | Spring Cloud Config   |
+| ---------- | ---------------- | --------------------- | --------------------- |
+| 配置界面   | 支持（功能完善） | 支持                  | 无（通过 Git 操作）   |
+| 变更通知   | HTTP 长轮询      | 1.x 长轮询 / 2.x gRPC | 通常配合 Bus/刷新机制 |
+| 灰度发布   | 支持             | 取决于版本与用法      | 需借助发布流程        |
+| 权限管理   | 支持             | 取决于部署和鉴权配置  | 依赖 Git 与外围平台   |
+| 版本管理   | 原生支持         | 原生支持              | 依赖 Git              |
+| 部署复杂度 | 较高             | 简单                  | 最简单                |
 
 **选型建议**：
 
@@ -804,11 +814,11 @@ TCC 的三个典型异常是：Cancel 先于 Try 到达的**空回滚**、Try �
 
 ### 配置推送的三种模式？
 
-| 模式   | 实时性          | 服务端压力       | 说明           |
-| ------ | --------------- | ---------------- | -------------- |
-| 推模式 | 高（毫秒级）    | 高（需维护连接） | 服务端主动推送 |
-| 拉模式 | 低（秒~分钟级） | 高（无效轮询）   | 客户端定时拉取 |
-| 长轮询 | 变更发生时可立即返回，超时时间常为数十秒 | 中等 | HTTP 连接挂起后由变更或超时唤醒 |
+| 模式   | 实时性                                   | 服务端压力       | 说明                            |
+| ------ | ---------------------------------------- | ---------------- | ------------------------------- |
+| 推模式 | 高（毫秒级）                             | 高（需维护连接） | 服务端主动推送                  |
+| 拉模式 | 低（秒~分钟级）                          | 高（无效轮询）   | 客户端定时拉取                  |
+| 长轮询 | 变更发生时可立即返回，超时时间常为数十秒 | 中等             | HTTP 连接挂起后由变更或超时唤醒 |
 
 **长轮询原理**：
 
@@ -867,7 +877,7 @@ API 网关（API Gateway）通常是某一组 API 面向客户端的统一入口
 | **高性能 / 云原生**   | APISIX                                                     | 基于 etcd 的热更新、性能优异、云原生架构                     |
 | **多语言生态**        | Kong                                                       | 插件丰富、支持多语言开发、社区成熟                           |
 | **Netflix 技术栈**    | Zuul 2.x                                                   | 与 Eureka、Ribbon、Hystrix 等组件无缝配合                    |
-| **双层架构（按需）**  | Kong/APISIX（流量网关） + Spring Cloud Gateway（业务网关） | 职责可分层，但会增加一次转发、运维成本和故障点，应按规模取舍     |
+| **双层架构（按需）**  | Kong/APISIX（流量网关） + Spring Cloud Gateway（业务网关） | 职责可分层，但会增加一次转发、运维成本和故障点，应按规模取舍 |
 
 ## RPC框架
 
@@ -890,6 +900,8 @@ API 网关（API Gateway）通常是某一组 API 面向客户端的统一入口
 3. **网络传输**：网络传输就是你要把你调用的方法的信息比如说参数啊这些东西传输到服务端，然后服务端执行完之后再把返回结果通过网络传输给你传输回来。网络传输的实现方式有很多种比如最基本的 Socket 或者性能以及封装更加优秀的 Netty（推荐）。
 4. **服务端 Stub（桩）**：这里的服务端 Stub 实际指的就是接收到客户端执行方法的请求后，去执行对应的方法然后返回结果给客户端的类。
 5. **服务端（服务提供端）**：提供远程方法的一端。
+
+![RPC 原理图](https://oss.javaguide.cn/github/javaguide/distributed-system/rpc/rpc-principle.png)
 
 **调用流程**：
 

@@ -4,9 +4,23 @@ body {
   }
 }
 
+#markdown-content img,
+.vp-content img,
+.theme-hope-content img {
+  max-width: 100%;
+  height: auto;
+}
+
 // ============================================
 // 沉浸式阅读模式 - 隐藏导航栏、侧边栏和目录
 // ============================================
+
+// 目录在 1440px 时移到正文右侧，先收紧间距，再随视口加宽恢复到 1rem。
+@media (min-width: 1440px) and (max-width: 1472px) {
+  .vp-toc-placeholder #toc {
+    inset-inline-start: calc(100% - 1rem + (100vw - 1440px));
+  }
+}
 
 // 过渡动画
 .vp-navbar,
@@ -75,6 +89,7 @@ html.layout-hidden {
     padding-right: 0 !important;
 
     .vp-page {
+      box-sizing: border-box;
       padding-left: 2rem !important;
       padding-right: 2rem !important;
       padding-top: 1rem !important;

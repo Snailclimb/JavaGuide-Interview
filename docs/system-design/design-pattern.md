@@ -65,7 +65,7 @@ head:
 
 ## 设计模式的分类了解吗?
 
-根据设计模式的目的和关注点的不同，它们通常被分为三大类，这是由《设计模式：可复用面向对象软件的基础》这本书（常被称为 "GoF 四人帮" 的著作）提出的经典分类：
+根据设计模式的目的和关注点的不同，它们通常被分为三大类，这是由《设计模式：可复用面向对象软件的基础》这本书（常被称为 “GoF 四人帮” 的著作）提出的经典分类：
 
 1. **创建型模式 (Creational Patterns)**
    - **关注点**：**对象的创建过程**。这类模式将对象的创建和使用解耦，使得程序在创建对象时更具灵活性。它们隐藏了对象创建的复杂逻辑，使得我们无需直接使用 new 关键字。
@@ -119,7 +119,7 @@ head:
 
 UML 类图如下：
 
-<!-- 简单工厂模式 UML 类图 -->
+![简单工厂模式 UML 类图](./images/design-pattern/simple-factory-uml.png)
 
 - **角色组成**：
   - **工厂 (Factory)**：负责实现创建所有实例的内部逻辑。
@@ -175,7 +175,7 @@ public class SimpleFactoryDemo {
         // 通过工厂创建设备
         Device phone = DeviceFactory.createDevice("PHONE");
         Device computer = DeviceFactory.createDevice("COMPUTER");
-        
+
         // 使用设备
         phone.operate();
         computer.operate();
@@ -207,12 +207,12 @@ interface Device {
 class Phone implements Device {
     // 私有构造函数，强制通过静态工厂创建
     private Phone() {}
-    
+
     // 静态工厂方法：创建手机实例
     public static Phone createPhone() {
         return new Phone();
     }
-    
+
     @Override
     public void operate() {
         System.out.println("手机操作：开机 -> 显示主界面 -> 关机\n");
@@ -223,12 +223,12 @@ class Phone implements Device {
 class Computer implements Device {
     // 私有构造函数，强制通过静态工厂创建
     private Computer() {}
-    
+
     // 静态工厂方法：创建电脑实例
     public static Computer createComputer() {
         return new Computer();
     }
-    
+
     @Override
     public void operate() {
         System.out.println("电脑操作：开机 -> 加载系统 -> 关机\n");
@@ -241,7 +241,7 @@ public class StaticFactoryDemo {
         // 通过静态工厂方法直接创建设备
         Device phone = Phone.createPhone();
         Device computer = Computer.createComputer();
-        
+
         // 使用设备
         phone.operate();
         computer.operate();
@@ -268,7 +268,7 @@ NIO 中大量用到了工厂模式，比如 `Files` 类的 `newInputStream` 方�
 
 UML 类图如下：
 
-<!-- 工厂方法模式 UML 类图 -->
+![工厂方法模式 UML 类图](./images/design-pattern/simplified-factory-method-uml.png)
 
 - **角色组成**：
   - **抽象工厂 (AbstractFactory)**：声明了创建产品的抽象方法。
@@ -336,7 +336,7 @@ public class SimplifiedFactoryMethodDemo {
         // 创建专门的工厂
         DeviceFactory phoneFactory = new PhoneFactory();
         DeviceFactory computerFactory = new ComputerFactory();
-        
+
         // 生产并使用设备
         phoneFactory.createDevice().operate();
         computerFactory.createDevice().operate();
@@ -358,14 +358,14 @@ public class SimplifiedFactoryMethodDemo {
 
 当需要创建的**不是单一产品，而是一个产品族（一系列相互关联或相互依赖的对象）**时，就该使用抽象工厂模式。它提供一个接口，用于创建一系列相关或相互依赖的对象，而无需指定它们具体的类。可以理解为它是“**工厂的工厂**”。
 
- **"产品族"和 "产品等级结构"概念介绍**：
+**“产品族”和 “产品等级结构”概念介绍**：
 
 - 产品等级结构：同一类产品的不同实现（如按钮可以有 Windows 按钮、Mac 按钮，这构成一个产品等级结构）
 - 产品族：同一品牌或风格下的不同产品（如 Windows 风格下的按钮、文本框、复选框，构成一个产品族）
 
 UML 类图如下：
 
-<!-- 抽象工厂模式 UML 类图 -->
+![抽象工厂模式 UML 类图](./images/design-pattern/abstract-factory-uml.png)
 
 - **角色组成**：
   - **抽象工厂 (AbstractFactory)**：定义了创建一系列不同产品（一个产品族）的接口。
@@ -439,7 +439,7 @@ class PhoneSetFactory implements DeviceSetFactory {
     public Device createDevice() {
         return new SmartPhone();
     }
-    
+
     @Override
     public Accessory createAccessory() {
         return new PhoneCase();
@@ -452,7 +452,7 @@ class LaptopSetFactory implements DeviceSetFactory {
     public Device createDevice() {
         return new Laptop();
     }
-    
+
     @Override
     public Accessory createAccessory() {
         return new LaptopBag();
@@ -467,7 +467,7 @@ public class SimplifiedAbstractFactoryDemo {
         DeviceSetFactory phoneFactory = new PhoneSetFactory();
         phoneFactory.createDevice().operate();
         phoneFactory.createAccessory().use();
-        
+
         // 创建电脑套装
         System.out.println("=== 电脑套装 ===");
         DeviceSetFactory laptopFactory = new LaptopSetFactory();
@@ -732,7 +732,7 @@ public class Singleton {
 
 关于类加载的详细介绍可以阅读笔者写的这篇文章：[类加载过程详解](https://javaguide.cn/java/jvm/class-loading-process.html)。
 
-这 6 种情况被称为是类的主动引用，注意，这里《虚拟机规范》中使用的限定词是 "**有且仅有**"，那么，除此之外的所有引用类都不会对类进行初始化，称为被动引用。静态内部类就属于被动引用的情况。
+这 6 种情况被称为是类的主动引用，注意，这里《虚拟机规范》中使用的限定词是 “**有且仅有**”，那么，除此之外的所有引用类都不会对类进行初始化，称为被动引用。静态内部类就属于被动引用的情况。
 
 当 `getInstance()` 方法被调用时，`InnerClass` 才在 `Singleton` 的运行时常量池里，把符号引用替换为直接引用，这时静态对象 `INSTANCE` 也真正被创建，然后再被 `getInstance()` 方法返回出去，这点同饿汉模式。
 
@@ -764,7 +764,7 @@ Singleton singleton = Singleton.INSTANCE;
 
 使用下面的命令反编译枚举类
 
-```reasonml
+```bash
 javap Singleton.class
 ```
 
@@ -889,7 +889,7 @@ Exception in thread "main" java.lang.IllegalArgumentException: Cannot reflective
 
 UML 类图：
 
-<!-- 代理模式 UML 类图 -->
+![代理模式 UML 类图](./images/design-pattern/proxy-pattern-uml.png)
 
 代理模式主要包含三个核心角色：
 
@@ -920,7 +920,7 @@ UML 类图：
 
 UML 类图：
 
-<!-- 观察者模式 UML 类图 -->
+![观察者模式 UML 类图](./images/design-pattern/observer-pattern-uml.png)
 
 观察者模式通常包含四个核心角色：
 
@@ -983,7 +983,7 @@ UML 类图：
 
 UML 类图：
 
-<!-- 装饰器模式 UML 类图 -->
+![装饰器模式 UML 类图](./images/design-pattern/decorator-pattern-uml.png)
 
 装饰器模式通常包含四个核心角色：
 
@@ -1003,7 +1003,7 @@ UML 类图：
 
 责任链模式（Chain of Responsibility Pattern）是一种**行为型设计模式**。它将请求的发送者和接收者解耦，通过创建一个处理请求的接收者链来处理请求。链上的每个接收者（也称为处理器或节点）都负责对请求进行一部分的处理或校验，并决定是否将请求传递给链上的下一个接收者，或者中断处理流程。
 
-举个例子，你提交了一个电商订单，这个订单需要经过多个步骤的校验才能完成：库存校验 -->  风控校验 --> 支付信息校验 --> ... --> 订单完成 。每个校验步骤都像链条上的一个环节，只有通过当前环节的校验，订单才能进入下一个环节。任何一个环节校验失败，整个订单流程都会终止。
+举个例子，你提交了一个电商订单，这个订单需要经过多个步骤的校验才能完成：库存校验 --> 风控校验 --> 支付信息校验 --> ... --> 订单完成 。每个校验步骤都像链条上的一个环节，只有通过当前环节的校验，订单才能进入下一个环节。任何一个环节校验失败，整个订单流程都会终止。
 
 责任链模式的结构相对简单：
 
@@ -1014,10 +1014,10 @@ UML 类图：
 
 适用于多节点的流程处理，每个节点完成各自负责的部分，节点之间不知道彼此的存在，比如：
 
-- **订单校验：**  一个订单可能需要进行多种校验，例如商品库存校验、风控校验、支付信息校验等。可以将这些校验规则组成一个责任链，每个校验规则负责一种校验，如果校验不通过，则中断流程并返回错误信息；如果校验通过，则将请求传递给下一个校验规则。
+- **订单校验：** 一个订单可能需要进行多种校验，例如商品库存校验、风控校验、支付信息校验等。可以将这些校验规则组成一个责任链，每个校验规则负责一种校验，如果校验不通过，则中断流程并返回错误信息；如果校验通过，则将请求传递给下一个校验规则。
 - **OA的审批流：** 不同的审批级别（例如部门经理、总经理等）组成一个责任链。每个审批级别都负责审批一部分内容，如果审批不通过，则中断流程并返回原因；如果审批通过，则将请求传递给下一个审批级别。
-- **Filter（过滤器）：**  多个Filter组成一个责任链，实现对 HTTP 请求的过滤功能，比如鉴权、限流、记录日志、验证参数等等。
-- **Interceptor（拦截器）：**  类似于Filter，Interceptor也可以拦截请求并在请求处理前后执行一些操作。
+- **Filter（过滤器）：** 多个Filter组成一个责任链，实现对 HTTP 请求的过滤功能，比如鉴权、限流、记录日志、验证参数等等。
+- **Interceptor（拦截器）：** 类似于Filter，Interceptor也可以拦截请求并在请求处理前后执行一些操作。
 
 ## 策略模式
 
@@ -1041,7 +1041,7 @@ UML 类图：
 
 **1. 电商系统的促销活动**
 
- `PromotionStrategy` 接口为策略接口，其中的核心方法 `calculate(double originalPrice)`，用于计算优惠后的价格。
+`PromotionStrategy` 接口为策略接口，其中的核心方法 `calculate(double originalPrice)`，用于计算优惠后的价格。
 
 针对不同优惠规则，实现策略接口：
 
@@ -1070,7 +1070,7 @@ Order normalOrder = new Order(new NoPromotionStrategy());
 
 **2. 支付方式选择**
 
- `PaymentStrategy` 接口为策略接口，其中的核心方法 `pay(amount)`，用于支付。
+`PaymentStrategy` 接口为策略接口，其中的核心方法 `pay(amount)`，用于支付。
 
 针对不同支付方式，实现策略接口：
 
@@ -1083,12 +1083,12 @@ Order normalOrder = new Order(new NoPromotionStrategy());
 ```java
 public class PaymentService {
     private PaymentStrategy paymentStrategy;
-    
+
     // 动态设置支付策略（如用户选择微信支付时传入WeChatPayStrategy）
     public void setPaymentStrategy(PaymentStrategy strategy) {
         this.paymentStrategy = strategy;
     }
-    
+
     public PaymentResult processPayment(double amount) {
         return paymentStrategy.pay(amount);
     }
@@ -1107,9 +1107,7 @@ public class PaymentService {
 
 UML 类图：
 
-<!-- 状态模式 UML 类图 -->
-
-
+![状态模式 UML 类图](./images/design-pattern/state-pattern-uml.png)
 
 状态模式主要包含三个核心角色：
 
@@ -1121,7 +1119,7 @@ UML 类图：
 
 > 超过3层的 if-else 的逻辑判断代码可以使用卫语句、策略模式、状态模式来实现。
 
-<!-- 阿里巴巴 Java 开发手册 if-else 示例图 -->
+![阿里巴巴 Java 开发手册中的 if-else 优化示例](./images/design-pattern/alibaba-java-guide-if-else.png)
 
 **优缺点**：
 
@@ -1193,6 +1191,7 @@ builder.externalTransition()
 - **工厂模式 & 单例模式** : Spring 使用工厂模式可以通过 `BeanFactory` 或 `ApplicationContext` 创建 bean 对象。Spring 中 bean 的默认作用域是 singleton(单例)的。
 - **代理模式** : Spring AOP 就是基于动态代理的，如果要代理的对象，实现了某个接口，那么 Spring AOP 会使用 JDK Proxy，去创建代理对象，而对于没有实现接口的对象，就无法使用 JDK Proxy 去进行代理了，这时候 Spring AOP 会使用 Cglib 生成一个被代理对象的子类来作为代理，
 - **模板方法模式** : Spring 中 `JdbcTemplate`、`HibernateTemplate` 等以 Template 结尾的对数据库操作的类，它们就使用到了模板模式。一般情况下，我们都是使用继承的方式来实现模板模式，但是 Spring 并没有使用这种方式，而是使用 Callback 模式与模板方法模式配合，既达到了代码复用的效果，同时增加了灵活性。
+- **装饰者模式** : 我们的项目需要连接多个数据库，而且不同的客户在每次访问中根据需要会去访问不同的数据库。这种模式让我们可以根据客户的需求能够动态切换不同的数据源。
 - **观察者模式:** Spring的事件驱动模型（`ApplicationEvent` 和`ApplicationListener`）是观察者模式的经典实现。
 - **适配器模式** :Spring AOP 的增强或通知(Advice)使用到了适配器模式、Spring MVC 中也是用到了适配器模式适配`Controller`。
 - ……
@@ -1213,7 +1212,7 @@ builder.externalTransition()
 除了 IO 中的这些设计模式之外，还有下面这些设计模式被运用：
 
 - **建造者模式**：JDK中的 `StringBuilder` 和 `StringBuffer` 用到了建造者模式。通过一系列的 `append()` 方法（构建过程）来添加部件，最后调用 `toString()`（构建）得到最终产品。这种方式让复杂对象的构建过程清晰可控，可读性极高。
-- **策略模式**：`java.util.Comparator` 接口用到了策略模式，`Collections.sort()` 或` Arrays.sort()` 方法可以接收一个 `Comparator` 作为参数。这个 `Comparator` 就是策略接口，我们可以传入不同的实现（具体策略）来决定集合到底按什么规则排序。它将“排序”这个行为和“具体排序算法”完全分离开来，非常灵活。
+- **策略模式**：`java.util.Comparator` 接口用到了策略模式，`Collections.sort()` 或 `Arrays.sort()` 方法可以接收一个 `Comparator` 作为参数。这个 `Comparator` 就是策略接口，我们可以传入不同的实现（具体策略）来决定集合到底按什么规则排序。它将“排序”这个行为和“具体排序算法”完全分离开来，非常灵活。
 - **桥接模式**：`java.sql` 包提供了一套标准的API接口（如`Connection`, `Statement`），这是抽象部分。而各大数据库厂商（MySQL, Oracle等）根据这套接口提供的具体驱动jar包，则是实现部分。JDBC通过一个 `DriverManager` 将这两部分“桥接”起来。这样，我们的应用程序代码只依赖于标准的抽象接口，无需关心底层用的是哪个数据库的实现，实现了抽象与实现的完美解耦。
 - **命令模式**：`Runnable` 接口封装了一个任务（命令），`Thread` 作为执行者调用 `run()` 方法，实现任务与执行线程的解耦。
 - **迭代器模式**：所有集合类（`List`、`Set` 等）都实现 `iterator()` 方法，返回 `Iterator` 实例，客户端通过 `hasNext()`/`next()` 遍历元素，与集合的具体实现（如 `ArrayList`、`LinkedList`）无关。

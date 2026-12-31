@@ -3,6 +3,8 @@ title: Spring 与 Spring Boot 面试题总结：IoC、AOP、事务与自动配�
 shortTitle: Spring和Spring Boot常见面试题总结
 description: 系统梳理Spring和Spring Boot常见面试题与高频知识点，包括IoC与依赖注入原理、Bean的作用域与生命周期、AOP核心概念及通知类型、Spring MVC核心组件和请求处理流程、事务传播行为与隔离级别、循环依赖及三级缓存、@Transactional回滚规则、Spring Security权限控制与密码加密、Spring Boot自动配置和配置文件加载优先级等。
 category: 系统设计
+redirectFrom:
+  - /system-design/spring-transaction-interview-questions.html
 tag:
   - 常见框架
 sitemap:
@@ -491,13 +493,19 @@ public interface InitializingBean {
 
 **如何记忆呢？**
 
-1. 整体上可以简单分为四步：实例化 —> 属性赋值 —> 初始化 —> 销毁。
-2. 初始化这一步涉及到的步骤比较多，包含 `Aware` 接口的依赖注入、`BeanPostProcessor` 在初始化前后的处理以及 `InitializingBean` 和 `init-method` 的初始化操作。
-3. 销毁这一步会注册相关销毁回调接口，最后通过`DisposableBean` 和 `destory-method` 进行销毁。
+1. 普通单例 Bean 先实例化，再填充属性，然后执行 `BeanNameAware` 等回调。
+2. `BeanPostProcessor` 在初始化方法前后分别进行处理。如果两种初始化回调都配置了，Spring 先调用 `InitializingBean.afterPropertiesSet()`，再调用 `init-method` 指定的自定义方法。
+3. 容器在创建 Bean 时登记销毁回调。容器关闭时，先调用 `DisposableBean.destroy()`，再调用 `destroy-method` 指定的自定义方法。
 
-最后，再分享一张清晰的图解（图源：[如何记忆 Spring Bean 的生命周期](https://chaycao.github.io/2020/02/15/如何记忆Spring-Bean的生命周期.html)）。
+下图假设 Bean 配置了这些回调，且自定义方法与接口方法不同。
 
-![](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/spring-bean-lifestyle.png)
+::: center
+
+![Spring 单例 Bean 的初始化方法位于前置和后置处理之间，容器关闭时执行销毁回调](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/bean-init-callback-order.svg)
+
+:::
+
+延伸阅读：[如何记忆 Spring Bean 的生命周期](https://chaycao.github.io/2020/02/15/如何记忆Spring-Bean的生命周期.html)。
 
 ## Spring AOP
 
@@ -507,21 +515,25 @@ AOP(Aspect-Oriented Programming:面向切面编程)能够将那些与业务无�
 
 Spring AOP 基于运行时代理。未强制使用类代理且目标对象存在合适接口时，通常可使用 **JDK 动态代理**；没有接口或配置了 `proxyTargetClass=true` 时使用 **CGLIB** 子类代理。Spring Boot 2.0+ 的 AOP 自动配置默认偏向 CGLIB 类代理；Spring Boot 2.0 之前即使默认属性偏向 JDK 代理，没有可用接口时 Spring 也会回退到 CGLIB，而不是仅因未实现接口就报错。`final` 类不能被 CGLIB 继承，`final`/`private` 方法也不能被这种代理增强。
 
-![SpringAOPProcess](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/230ae587a322d6e4d09510161987d346.jpeg)
+::: center
+
+![JDK 代理实现业务接口，CGLIB 代理继承目标类，方法调用经代理进入拦截器链](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/proxy-types-and-invocation.svg)
+
+:::
 
 当然你也可以使用 **AspectJ** ！Spring AOP 已经集成了 AspectJ ，AspectJ 应该算的上是 Java 生态系统中最完整的 AOP 框架了。
 
 AOP 切面编程涉及到的一些专业术语：
 
-| 术语              |                             含义                             |
-| :---------------- | :----------------------------------------------------------: |
-| 目标(Target)      |                         被通知的对象                         |
-| 代理(Proxy)       |             向目标对象应用通知之后创建的代理对象             |
-| 连接点(JoinPoint) |         目标对象的所属类中，定义的所有方法均为连接点         |
+| 术语              |                                 含义                                  |
+| :---------------- | :-------------------------------------------------------------------: |
+| 目标(Target)      |                             被通知的对象                              |
+| 代理(Proxy)       |                 向目标对象应用通知之后创建的代理对象                  |
+| 连接点(JoinPoint) |             目标对象的所属类中，定义的所有方法均为连接点              |
 | 切入点(Pointcut)  | 被切面拦截 / 增强的连接点（切入点一定是连接点，连接点不一定是切入点） |
-| 通知(Advice)      | 增强的逻辑 / 代码，也即拦截到目标对象的连接点之后要做的事情  |
-| 切面(Aspect)      |                切入点(Pointcut)+通知(Advice)                 |
-| Weaving(织入)     |       将通知应用到目标对象，进而生成代理对象的过程动作       |
+| 通知(Advice)      |      增强的逻辑 / 代码，也即拦截到目标对象的连接点之后要做的事情      |
+| 切面(Aspect)      |                     切入点(Pointcut)+通知(Advice)                     |
+| Weaving(织入)     |           将通知应用到目标对象，进而生成代理对象的过程动作            |
 
 ### ⭐️Spring AOP 和 AspectJ AOP 有什么区别？
 
@@ -542,13 +554,19 @@ AOP 切面编程涉及到的一些专业术语：
 
 ### ⭐️AOP 常见的通知类型有哪些？
 
-![](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/aspectj-advice-types.jpg)
+以 Spring 6 中的同一个切面为例。假设五种通知都匹配目标方法，`@Around` 调用一次 `proceed()`，通知本身不抛出新的异常。
 
-- **Before**（前置通知）：目标对象的方法调用之前触发
-- **After** （后置通知）：目标对象的方法调用之后触发
-- **AfterReturning**（返回通知）：目标对象的方法调用完成，在返回结果值之后触发
-- **AfterThrowing**（异常通知）：目标对象的方法运行中抛出 / 触发异常后触发。AfterReturning 和 AfterThrowing 两者互斥。如果方法调用成功无异常，则会有返回值；如果方法抛出了异常，则不会有返回值。
-- **Around** （环绕通知）：编程式控制目标对象的方法调用。环绕通知是所有通知类型中可操作范围最大的一种，因为它可以直接拿到目标对象，以及要执行的方法，所以环绕通知可以任意的在目标对象的方法调用前后搞事，甚至不调用目标对象的方法
+::: center
+
+![正常返回时执行 @AfterReturning，抛出匹配的异常时执行 @AfterThrowing，两条路径都会执行 @After](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/advice-return-and-throw.svg)
+
+:::
+
+- **前置通知（`@Before`）** 在目标方法执行前运行。
+- **返回通知（`@AfterReturning`）** 在目标方法正常返回时运行。即使方法返回类型是 `void`，也能触发未绑定返回值的通知。
+- **异常通知（`@AfterThrowing`）** 在目标方法抛出的异常与通知声明的类型匹配时运行。
+- **后置通知（`@After`）** 类似 `finally`，正常返回和异常退出时都会运行。
+- **环绕通知（`@Around`）** 可以在 `proceed()` 前后执行逻辑，也可以决定是否继续调用目标方法。
 
 ### 多个切面的执行顺序如何控制？
 
@@ -881,106 +899,177 @@ SpringBoot 2.6.x 以后，如果你不想重构循环依赖的代码的话，也
 
 ## ⭐️Spring 事务
 
-关于 Spring 事务的详细介绍，可以看我写的 [Spring 事务详解](https://javaguide.cn/system-design/framework/spring/spring-transaction.html) 这篇文章。
+这里只保留面试最常追问的事务问题。事务抽象和使用方式的完整介绍可以看主站的 [Spring 事务详解](https://javaguide.cn/system-design/framework/spring/spring-transaction.html)。
 
-### Spring 管理事务的方式有几种？
+### ⭐️Spring 支持哪两种事务管理方式？
 
-- **编程式事务**：在代码中硬编码(在分布式系统中推荐使用) : 通过 `TransactionTemplate`或者 `TransactionManager` 手动管理事务，事务范围过大会出现事务未提交导致超时，因此事务要比锁的粒度更小。
-- **声明式事务**：在 XML 配置文件中配置或者直接基于注解（单体应用或者简单业务系统推荐使用） : 实际是通过 AOP 实现（基于`@Transactional` 的全注解方式使用最多）
+- **编程式事务**：通过 `TransactionTemplate` 或 `PlatformTransactionManager` 手动控制事务。事务边界清晰、控制灵活，适合只需要包裹少量数据库操作的场景，但业务代码会掺杂事务控制逻辑。
+- **声明式事务**：通过 `@Transactional` 或 XML 配置声明事务。它基于 Spring AOP 实现，代码更简洁，也是日常开发最常见的方式。
 
-### Spring 事务中哪几种事务传播行为?
+声明式事务不一定适合包住整个业务方法。假设一个方法先执行数据库操作，再调用耗时的远程接口，直接给整个方法添加 `@Transactional` 会延长连接和锁的持有时间。这时可以用 `TransactionTemplate` 缩小事务范围。
 
-**事务传播行为是为了解决业务层方法之间互相调用的事务问题**。
+### ⭐️@Transactional 的基本原理是什么？
 
-当事务方法被另一个事务方法调用时，必须指定事务应该如何传播。例如：方法可能继续在现有事务中运行，也可能开启一个新事务，并在自己的事务中运行。
+默认代理模式下，Spring 会为目标 Bean 创建代理。外部调用事务方法时，请求先经过代理中的事务拦截器：
 
-正确的事务传播行为可能的值如下:
+1. 读取方法或类上的事务属性。
+2. 通过对应的事务管理器开启事务，或者按照传播行为加入现有事务。
+3. 调用目标方法。
+4. 方法正常结束时提交事务；抛出符合回滚规则的异常时回滚事务。
+5. 清理与当前线程绑定的事务资源。
 
-**1.`TransactionDefinition.PROPAGATION_REQUIRED`**
+`@Transactional` 只负责声明事务属性，真正完成开启、提交和回滚的是代理、事务拦截器和事务管理器。
 
-使用的最多的一个事务传播行为，我们平时经常使用的`@Transactional`注解默认使用就是这个事务传播行为。如果当前存在事务，则加入该事务；如果当前没有事务，则创建一个新的事务。
+### ⭐️为什么同一个类中的方法自调用会导致事务失效？
 
-**`2.TransactionDefinition.PROPAGATION_REQUIRES_NEW`**
-
-创建一个新的事务，如果当前存在事务，则把当前事务挂起。也就是说不管外部方法是否开启事务，`Propagation.REQUIRES_NEW`修饰的内部方法会新开启自己的事务，且开启的事务相互独立，互不干扰。
-
-**3.`TransactionDefinition.PROPAGATION_NESTED`**
-
-如果当前存在事务，则创建一个事务作为当前事务的嵌套事务来运行；如果当前没有事务，则该取值等价于`TransactionDefinition.PROPAGATION_REQUIRED`。
-
-**4.`TransactionDefinition.PROPAGATION_MANDATORY`**
-
-如果当前存在事务，则加入该事务；如果当前没有事务，则抛出异常。（mandatory：强制性）
-
-这个使用的很少。
-
-另外 3 种传播行为也是合法配置，需要根据是否存在外部事务理解，不能笼统地说“事务不会回滚”：
-
-- **`TransactionDefinition.PROPAGATION_SUPPORTS`**：存在事务时加入，操作会参与该事务提交或回滚；不存在时以非事务方式运行。
-- **`TransactionDefinition.PROPAGATION_NOT_SUPPORTED`**：始终以非事务方式运行，若存在事务则先挂起，因此该边界内的操作不受外层事务回滚控制。
-- **`TransactionDefinition.PROPAGATION_NEVER`**：只允许非事务方式运行，检测到现有事务就抛出异常。
-
-### Spring 事务中的隔离级别有哪几种?
-
-和事务传播行为这块一样，为了方便使用，Spring 也相应地定义了一个枚举类：`Isolation`
+默认代理模式只能拦截**经过代理对象**的方法调用。同一个对象内部通过 `this.method()` 调用另一个方法时，请求直接落到目标对象，不会再次经过代理，因此被调用方法上的 `@Transactional` 不会生效。
 
 ```java
-public enum Isolation {
+@Service
+public class OrderService {
 
-    DEFAULT(TransactionDefinition.ISOLATION_DEFAULT),
-    READ_UNCOMMITTED(TransactionDefinition.ISOLATION_READ_UNCOMMITTED),
-    READ_COMMITTED(TransactionDefinition.ISOLATION_READ_COMMITTED),
-    REPEATABLE_READ(TransactionDefinition.ISOLATION_REPEATABLE_READ),
-    SERIALIZABLE(TransactionDefinition.ISOLATION_SERIALIZABLE);
-
-    private final int value;
-
-    Isolation(int value) {
-        this.value = value;
+    public void createOrder() {
+        // 直接调用当前对象的方法，没有经过 Spring 代理
+        saveOrder();
     }
 
-    public int value() {
-        return this.value;
+    @Transactional
+    public void saveOrder() {
+        // 数据库操作
     }
-
 }
 ```
 
-下面我依次对每一种事务隔离级别进行介绍：
+常见解决办法有：
 
-- **`TransactionDefinition.ISOLATION_DEFAULT`** :使用后端数据库默认的隔离级别，MySQL 默认采用的 `REPEATABLE_READ` 隔离级别 Oracle 默认采用的 `READ_COMMITTED` 隔离级别.
-- **`TransactionDefinition.ISOLATION_READ_UNCOMMITTED`** :最低的隔离级别，使用这个隔离级别很少，因为它允许读取尚未提交的数据变更，**可能会导致脏读、幻读或不可重复读**
-- **`TransactionDefinition.ISOLATION_READ_COMMITTED`** : 允许读取并发事务已经提交的数据，**可以阻止脏读，但是幻读或不可重复读仍有可能发生**
-- **`TransactionDefinition.ISOLATION_REPEATABLE_READ`** : 对同一字段的多次读取结果都是一致的，除非数据是被本身事务自己所修改，**可以阻止脏读和不可重复读，但幻读仍有可能发生。**
-- **`TransactionDefinition.ISOLATION_SERIALIZABLE`** : 最高的隔离级别，完全服从 ACID 的隔离级别。所有的事务依次逐个执行，这样事务之间就完全不可能产生干扰，也就是说，**该级别可以防止脏读、不可重复读以及幻读**。但是这将严重影响程序的性能。通常情况下也不会用到该级别。
+- 把事务方法拆到另一个 Spring Bean 中，通过 Bean 之间的调用进入代理。
+- 把 `@Transactional` 放到外部实际调用的方法上，重新划分事务边界。
+- 使用 `TransactionTemplate` 显式控制事务。
+- 确实需要拦截自调用时使用 AspectJ 模式，但实现和维护成本更高。
 
-### @Transactional(rollbackFor = Exception.class)注解了解吗？
+不建议在业务代码中到处调用 `AopContext.currentProxy()` 获取代理对象，这会让业务逻辑与 AOP 基础设施强耦合。
 
-`Exception` 分为运行时异常 `RuntimeException` 和非运行时异常。事务管理对于企业应用来说是至关重要的，即使出现异常情况，它也可以保证数据的一致性。
+### 除了自调用，还有哪些情况会导致 @Transactional 没生效？
 
-当 `@Transactional` 注解作用于类上时，符合代理可见性规则的方法会应用该事务属性，也可以在方法级覆盖类级定义。方法可见性与 Spring 版本、代理类型有关：Spring 6 的类代理默认支持 `public`、`protected` 和包可见方法，JDK 接口代理要求方法是接口中声明的 `public` 方法；较早版本的代理模式通常只支持 `public` 方法。无论哪种代理，同一个类中的普通自调用默认不会经过代理，事务注解也就不会生效。
+可以从下面几个方向排查：
 
-`@Transactional` 注解默认回滚策略是只有在遇到`RuntimeException`(运行时异常) 或者 `Error` 时才会回滚事务，而不会回滚 `Checked Exception`（受检查异常）。这是因为 Spring 认为`RuntimeException`和 Error 是不可预期的错误，而受检异常是可预期的错误，可以通过业务逻辑来处理。
+1. **对象没有交给 Spring 管理**：通过 `new` 创建的对象不会经过 Spring 代理。
+2. **调用绕过了代理**：除了自调用，直接持有并调用原始对象也会绕过代理。
+3. **方法不符合代理规则**：JDK 动态代理要求方法在接口中声明；`private`、`final` 方法不能按照普通覆盖方式被代理。
+4. **异常没有命中回滚规则**：Spring 默认不会因受检异常回滚。
+5. **异常被方法内部捕获**：事务拦截器看到方法正常返回，会尝试提交事务。
+6. **事务管理器选错**：多数据源项目中，事务管理器控制的数据源和实际操作的数据源不是同一个。
+7. **底层资源不支持事务**：数据库表、外部服务或者其他资源不受当前事务管理器控制。
 
-![](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/spring-transactional-rollbackfor.png)
+排查事务失效时，先确认运行时对象是不是代理、调用链是否经过代理、事务是否真的开启，再检查异常和底层资源。
 
-如果想要修改默认的回滚策略，可以使用 `@Transactional` 注解的 `rollbackFor` 和 `noRollbackFor` 属性来指定哪些异常需要回滚，哪些异常不需要回滚。例如，如果想要让所有的异常都回滚事务，可以使用如下的注解：
+### ⭐️Spring 事务中有哪几种事务传播行为？
+
+传播行为决定一个事务方法被调用时，应该加入现有事务、创建新事务、以非事务方式运行，还是拒绝调用。它描述的是**方法调用边界上的事务关系**，不是数据库的事务隔离级别。
+
+Spring 定义了 7 种传播行为：
+
+| 传播行为        | 当前有事务                 | 当前无事务             |
+| --------------- | -------------------------- | ---------------------- |
+| `REQUIRED`      | 加入当前事务               | 新建事务               |
+| `REQUIRES_NEW`  | 挂起当前事务，新建独立事务 | 新建事务               |
+| `NESTED`        | 在当前事务中创建嵌套保存点 | 通常按 `REQUIRED` 处理 |
+| `SUPPORTS`      | 加入当前事务               | 非事务运行             |
+| `MANDATORY`     | 加入当前事务               | 抛出异常               |
+| `NOT_SUPPORTED` | 挂起当前事务，非事务运行   | 非事务运行             |
+| `NEVER`         | 抛出异常                   | 非事务运行             |
+
+`@Transactional` 默认使用 `REQUIRED`。其他传播行为需要根据内外层操作是否应该互相影响、是否允许独立提交来选择。
+
+### ⭐️REQUIRED、REQUIRES_NEW 和 NESTED 有什么区别？
+
+| 对比项   | `REQUIRED`           | `REQUIRES_NEW`                   | `NESTED`                           |
+| -------- | -------------------- | -------------------------------- | ---------------------------------- |
+| 物理事务 | 与外层共用           | 新建独立事务                     | 与外层共用                         |
+| 外层事务 | 直接参与             | 暂时挂起                         | 继续存在                           |
+| 回滚方式 | 共同提交或回滚       | 内外层可以独立提交或回滚         | 可以回滚到保存点                   |
+| 典型用途 | 一组操作必须同成同败 | 确实需要独立提交的审计记录等操作 | 允许局部失败、外层继续的 JDBC 操作 |
+| 主要代价 | 内层失败影响整个事务 | 额外占用连接，可能导致连接池耗尽 | 依赖事务管理器和数据库保存点能力   |
+
+`NESTED` 通常基于 JDBC 保存点实现，不会新建独立事务。内层可以回滚到保存点，但外层最终回滚时，内层结果仍会一起回滚。
+
+`REQUIRES_NEW` 会挂起已经占用连接的外层事务，再为内层事务申请一个连接。如果多个并发线程都持有外层连接并等待内层连接，而连接池没有额外容量，就可能出现连接池耗尽。使用前要评估并发量、嵌套次数和连接池大小。
+
+### Spring 事务中的隔离级别有哪几种？
+
+Spring 通过 `Isolation` 枚举提供 5 种隔离级别：
+
+| 隔离级别           | 说明                                                               |
+| ------------------ | ------------------------------------------------------------------ |
+| `DEFAULT`          | 使用底层数据库的默认隔离级别                                       |
+| `READ_UNCOMMITTED` | 可以读取其他事务尚未提交的数据，可能出现脏读、不可重复读和幻读     |
+| `READ_COMMITTED`   | 只能读取已经提交的数据，可以避免脏读                               |
+| `REPEATABLE_READ`  | 同一事务内多次读取同一数据的结果保持一致，可以避免脏读和不可重复读 |
+| `SERIALIZABLE`     | 通过串行化执行提供最强隔离，但并发性能最低                         |
+
+隔离级别最终由数据库实现。不同数据库对快照读、锁定读和幻读的处理可能不同，不能只根据 Spring 枚举判断具体行为。一个方法加入已有事务时，内层声明的隔离级别通常也不会改变已经存在的物理事务。
+
+### ⭐️Spring 默认在哪些异常下回滚？
+
+默认情况下，Spring 遇到 `RuntimeException` 或 `Error` 时回滚，遇到受检异常时不回滚。
+
+![Spring Transactional 默认回滚规则](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/spring-transactional-rollbackfor.png)
+
+如果业务要求受检异常也回滚，可以通过 `rollbackFor` 显式配置：
 
 ```java
 @Transactional(rollbackFor = Exception.class)
-public void someMethod() {
-// some business logic
+public void createOrder() throws Exception {
+    // 数据库操作
 }
 ```
 
-如果想要让某些特定的异常不回滚事务，可以使用如下的注解：
+也可以使用 `noRollbackFor` 排除不需要回滚的异常。业务异常是否应该回滚，取决于异常发生后当前数据能否合法提交，不能只根据异常名称判断。
 
-```java
-@Transactional(noRollbackFor = CustomException.class)
-public void someMethod() {
-// some business logic
-}
-```
+### 方法把异常 catch 住了，事务还会回滚吗？
+
+通常不会。事务拦截器根据方法最终是正常返回还是抛出异常来决定提交或回滚。方法内部捕获异常后正常返回，外层代理无法知道业务操作已经失败。
+
+常见处理方式有：
+
+- 记录必要信息后重新抛出异常。
+- 业务必须捕获异常时，使用 `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()` 把当前事务标记为只能回滚。
+- 调整事务边界，让负责判断成功或失败的上层方法控制事务。
+
+如果内外层方法都使用 `REQUIRED`，它们会加入同一个物理事务。内层抛出运行时异常后，事务可能已经被标记为 `rollback-only`。即使外层捕获异常并正常返回，最终提交时 Spring 仍会回滚，并抛出 `UnexpectedRollbackException`，防止调用方误以为事务提交成功。
+
+### ⭐️@Async 方法能继承调用方的事务吗？
+
+通常不能。命令式事务资源与当前线程绑定，`@Async` 会在另一个线程中执行，原线程的事务上下文不会自动传播过去。
+
+如果异步方法自身需要事务，可以把它放在独立 Bean 中，并在异步线程入口声明事务。此时开启的是一个独立事务，还要注意调用方事务可能尚未提交，异步任务就已经开始读取数据。
+
+需要在主事务提交后可靠执行的任务，可以根据业务选择事务事件、消息队列或任务表，并明确重试和幂等策略。
+
+### 事务方法里可以调用远程接口吗？
+
+技术上可以，但通常不建议把不可控的远程调用放在本地数据库事务中。远程服务变慢会延长数据库连接和锁的持有时间，放大超时、死锁和连接池压力；远程调用成功后，本地事务仍可能回滚，两个系统也不会因此形成原子事务。
+
+常见处理方式是缩小本地事务，只完成必要的数据变更。需要跨服务通知时，可以把待发送事件和业务数据写入同一个本地事务，再通过 Outbox、本地消息表或事务消息可靠投递，并配合幂等、重试、补偿和对账。
+
+### ⭐️Spring 事务边界应该放在哪一层？
+
+事务边界通常放在编排一个完整业务用例的 Service 层。这个方法知道哪些数据库操作必须同成同败，也能避免 Controller 和 DAO 各自控制一小段事务，造成业务边界割裂。
+
+事务范围不是越大越好。一个实用原则是：**覆盖必须原子完成的数据库操作，但不要包住用户交互、文件上传和不可控的远程调用。** 同时避免慢 SQL、大批量循环和复杂计算长时间占用事务资源。
+
+### 线上出现“事务没有回滚”，你会怎么排查？
+
+可以按照下面的顺序排查：
+
+1. **确认现象**：是整个事务都提交了，还是部分操作来自另一个数据源、异步线程或远程服务？
+2. **确认代理**：对象是否由 Spring 管理，调用是否经过代理，是否存在自调用？
+3. **确认事务**：事务是否真的开启，使用了哪个事务管理器，传播行为是什么？
+4. **确认异常**：异常有没有抛出代理边界，是否被捕获，是否命中回滚规则？
+5. **确认资源**：数据库和执行方式是否支持事务，相关操作是否使用同一个事务连接？
+6. **复现验证**：打开事务日志并补充集成测试，用最小案例验证数据库最终状态。
+
+遇到“部分数据回滚、部分没有回滚”时，重点确认未回滚的操作属于哪个线程、连接、数据源和事务管理器。
 
 ## Spring Security
 

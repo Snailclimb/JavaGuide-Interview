@@ -1,7 +1,7 @@
 ---
 title: 操作系统面试题总结：进程线程、内存管理、文件系统与 I/O
 shortTitle: 操作系统常见面试题总结
-description: 最新操作系统高频面试题总结：用户态与内核态、系统调用、进程与线程区别、多线程同步、死锁预防与避免、虚拟内存分页分段对比、TLB快表、页面置换算法、文件系统、硬链接软链接、磁盘调度算法，一图一表速记，快速通关后端面试。
+description: 最新操作系统高频面试题总结：涵盖用户态与内核态、系统调用、进程线程、fork/exec/wait、死锁、VSZ/RSS/PSS、虚拟内存、Swap 与 OOM、I/O 多路复用、零拷贝、inode、文件持久化和磁盘调度等核心考点。
 category: 计算机基础
 tag:
   - 操作系统
@@ -11,7 +11,7 @@ sitemap:
 head:
   - - meta
     - name: keywords
-      content: 操作系统面试题,用户态内核态,系统调用,进程线程区别,多线程同步,死锁预防,虚拟内存,分页分段,TLB快表,页面置换算法,LRU,硬链接软链接,磁盘调度算法
+      content: 操作系统面试题,用户态内核态,系统调用,进程线程区别,fork exec wait,死锁,VSZ RSS PSS,虚拟内存,分页分段,TLB快表,页面置换算法,Swap,OOM,I/O多路复用,零拷贝,inode,dentry,文件持久化,磁盘调度算法
 ---
 
 这部分内容摘自 [JavaGuide](https://javaguide.cn/) 下面几篇文章中的重点：
@@ -21,7 +21,7 @@ head:
 
 ## 操作系统基础
 
-![](https://oss.javaguide.cn/2020-8/image-20200807161118901.png)![img](https://oss.javaguide.cn/2020-8/image-20200807161118901.png)
+![操作系统概览](https://oss.javaguide.cn/2020-8/image-20200807161118901.png)
 
 ### 什么是操作系统？
 
@@ -196,6 +196,14 @@ PCB 主要包含下面几部分的内容：
 - 处理机的状态信息（由处理机的各种寄存器中的内容组成的），包括通用寄存器、指令计数器、程序状态字 PSW、用户栈指针。
 - ……
 
+### TCB 是什么？和 PCB 有什么关系？
+
+**TCB（Thread Control Block）** 即线程控制块，用来保存线程级别的控制信息，例如线程 ID、线程状态、寄存器现场、栈信息、调度优先级和线程本地存储等。
+
+在一些教材或系统实现里，PCB 和 TCB 是分开的：PCB 更偏进程级资源，TCB 更偏线程级执行现场。Linux 的实现比较特殊，它把进程和线程都看成 task，用 `task_struct` 描述调度实体，再通过资源结构是否共享来区分进程和线程。
+
+面试时不用纠结具体名称，关键是分清：**地址空间、文件表等属于进程的资源边界；栈、寄存器、程序计数器等属于线程的执行现场**。
+
 ### 进程有哪几种状态?
 
 我们一般把进程大致分为 5 种状态，这一点和线程很像！
@@ -220,9 +228,21 @@ PCB 主要包含下面几部分的内容：
 6. **共享内存(Shared memory)** ：使得多个进程可以访问同一块内存空间，不同进程可以及时看到对方进程中对共享内存中数据的更新。这种方式需要依靠某种同步操作，如互斥锁和信号量等。可以说这是最有用的进程间通信方式。
 7. **套接字(Sockets)** : 此方法主要用于在客户端和服务器之间通过网络进行通信。套接字是支持 TCP/IP 的网络通信的基本操作单元，可以看做是不同主机之间的进程进行双向通信的端点，简单的说就是通信的两方的一种约定，用套接字中的相关函数来完成通信过程。
 
+### ⭐️fork、exec、wait 分别做什么？
+
+![fork、exec、wait 的调用链路](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/fork-exec-wait-call-chain.png)
+
+- **`fork()`**：创建子进程。父子进程从同一个位置继续执行，但返回值不同。
+- **`exec()`**：在当前进程中装入另一个程序。它不会新建进程，而是替换当前进程的用户态代码和数据。
+- **`wait()`/`waitpid()`**：等待子进程状态变化，并回收子进程退出后留在内核里的状态信息。
+
+Shell 启动外部命令时，常见链路是：Shell 先 `fork()` 出子进程，子进程再 `exec()` 成目标程序，父进程通过 `wait()` 或 `waitpid()` 等待并回收退出状态。如果父进程一直不回收已经退出的子进程，就可能留下僵尸进程。
+
 ### ⭐️什么是上下文切换？
 
 上下文切换指 CPU 从一个执行实体切到另一个执行实体。操作系统要保存当前任务的寄存器、程序计数器、栈指针等现场，再恢复下一个任务的现场。
+
+![线程上下文切换和进程上下文切换的成本对比](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/context-switch-cost-comparison.png)
 
 线程切换和进程切换都有开销，跨进程切换通常更重，因为还可能涉及地址空间和页表切换、TLB 失效以及缓存局部性下降；同一进程内的线程共享地址空间，通常只需切换线程自己的执行现场。
 
@@ -295,6 +315,8 @@ ps -A -ostat,ppid,pid,cmd |grep -e '^[Zz]'
 3. **非抢占**：资源不能被抢占。只能在持有资源的进程完成任务后，该资源才会被释放。
 4. **循环等待**：有一组等待进程 `{P0, P1,..., Pn}`， `P0` 等待的资源被 `P1` 占有，`P1` 等待的资源被 `P2` 占有，……，`Pn-1` 等待的资源被 `Pn` 占有，`Pn` 等待的资源被 `P0` 占有。
 
+![死锁四个必要条件](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/dead-lock-four-conditions.png)
+
 **注意 ⚠️**：这四个条件是产生死锁的 **必要条件** ，也就是说只要系统发生死锁，这些条件必然成立，而只要上述条件之一不满足，就不会发生死锁。
 
 下面是百度百科对必要条件的解释：
@@ -305,7 +327,7 @@ ps -A -ostat,ppid,pid,cmd |grep -e '^[Zz]'
 
 下面通过一个实际的例子来模拟下图展示的线程死锁：
 
-![线程死锁示意图 ](https://oss.javaguide.cn/github/javaguide/java/2019-4%E6%AD%BB%E9%94%811-20230814005444749.png)
+![线程交叉持锁形成死锁](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/dead-lock-deadlock-scenario.png)
 
 ```
 public class DeadLockDemo {
@@ -365,6 +387,8 @@ Thread[线程 2,5,main]waiting get resource1
 - **避免**则是系统在分配资源时，根据资源的使用情况**提前做出预测**，从而**避免死锁的发生**
 - **检测**是指系统设有**专门的机构**，当死锁发生时，该机构能够检测死锁的发生，并精确地确定与死锁有关的进程和资源。
 - **解除** 是与检测相配套的一种措施，用于**将进程从死锁状态下解脱出来**。
+
+![死锁处理策略](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/dead-lock-strategies.png)
 
 #### 死锁的预防
 
@@ -441,7 +465,7 @@ Thread[线程 2,5,main]waiting get resource1
 
 ### 内存管理主要做了什么？
 
-![内存管理主要做的事情](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/memory-management-roles.png)
+![内存管理职责概览](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/memory-management-responsibilities.webp)
 
 操作系统的内存管理非常重要，主要负责下面这些事情：
 
@@ -453,6 +477,21 @@ Thread[线程 2,5,main]waiting get resource1
 - **内存安全**：保证进程之间使用内存互不干扰，避免一些恶意程序通过修改内存来破坏系统的安全性。
 - ……
 
+### ⭐️VSZ、RSS 和 PSS 有什么区别？
+
+Linux 中查看进程内存时，这三个指标很容易混淆：
+
+- **VSZ**：进程已经映射的虚拟地址空间大小。它包含尚未真正驻留的匿名映射、文件映射、共享库和预留地址，不能直接当作物理内存占用。
+- **RSS**：当前已经驻留在 RAM 中，并映射给该进程的页面总量。共享库、共享内存等共享页也会计入相关进程的 RSS。
+- **PSS**：按比例分摊共享页后的内存占用。一个物理页如果被 4 个进程共享，每个进程的 PSS 只计算四分之一。
+
+因此，看单个进程的常驻内存可以参考 RSS；估算多个进程合计占用时，PSS 更合适。直接把多个进程的 RSS 相加，通常会重复计算共享页。
+
+```bash
+grep -E 'VmSize|VmRSS|RssAnon|RssFile|RssShmem|VmSwap' /proc/<pid>/status
+cat /proc/<pid>/smaps_rollup
+```
+
 ### 什么是内存碎片？
 
 内存碎片是由内存的申请和释放产生的，通常分为下面两种：
@@ -460,7 +499,7 @@ Thread[线程 2,5,main]waiting get resource1
 - **内部内存碎片(Internal Memory Fragmentation，简称为内存碎片)**：已经分配给进程使用但未被使用的内存。导致内部内存碎片的主要原因是，当采用固定比例比如 2 的幂次方进行内存分配时，进程所分配的内存可能会比其实际所需要的大。举个例子，一个进程只需要 65 字节的内存，但为其分配了 128（2^7） 大小的内存，那 63 字节的内存就成为了内部内存碎片。
 - **外部内存碎片(External Memory Fragmentation，简称为外部碎片)**：由于未分配的连续内存区域太小，以至于不能满足任意进程所需要的内存分配请求，这些小片段且不连续的内存空间被称为外部碎片。也就是说，外部内存碎片指的是那些并未分配给进程但又不能使用的内存。我们后面介绍的分段机制就会导致外部内存碎片。
 
-![内存碎片](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/internal-and-external-fragmentation.png)
+![连续内存分配与碎片](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/memory-fragmentation.webp)
 
 内存碎片会导致内存利用率下降，如何减少内存碎片是内存管理要非常重视的一件事情。
 
@@ -573,7 +612,7 @@ MMU 将虚拟地址翻译为物理地址的主要机制有 3 种:
 2. 通过段号去该应用程序的段表中取出对应的段信息（找到对应的段表项）；
 3. 检查段内偏移量是否超过段界限、访问权限是否合法；合法时用段基址加偏移量得到物理地址。
 
-![分段机制下的地址翻译过程](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/segment-virtual-address-composition.png)
+![分段地址转换](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/virtual-memory-segmentation.png)
 
 段表中还存有诸如段长(可用于检查虚拟地址是否超出合法范围)、段类型（该段的类型，例如代码段、数据段等）等信息。
 
@@ -621,7 +660,7 @@ MMU 将虚拟地址翻译为物理地址的主要机制有 3 种:
 2. 通过虚拟页号去该应用程序的页表中取出对应的物理页号（找到对应的页表项）；
 3. 用该物理页号对应的物理页起始地址（物理地址）加上虚拟地址中的页内偏移量得到最终的物理地址。
 
-![分页机制下的地址翻译过程](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/paging-virtual-address-composition.png)
+![分页地址转换](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/virtual-memory-paging.png)
 
 页表中还存有访问位、脏位、权限位、存在位等信息。
 
@@ -643,7 +682,7 @@ MMU 将虚拟地址翻译为物理地址的主要机制有 3 种:
 
 假设只需要 2 个二级页表，那两级页表的内存占用情况为: 4KB（一级页表占用） + 4KB \* 2（二级页表占用） = 12 KB。
 
-![多级页表](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/multilevel-page-table.png)
+![多级页表](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/virtual-memory-multi-level-page-table.png)
 
 多级页表属于时间换空间的典型场景，利用增加页表查询的次数减少页表占用的空间。
 
@@ -662,7 +701,7 @@ MMU 将虚拟地址翻译为物理地址的主要机制有 3 种:
 3. 如果不能查到对应的物理页的话，还是需要去查询主存中的页表，同时将页表中的该映射表项添加到 TLB 中，这种情况称为 TLB 未命中（TLB miss)。
 4. 当 TLB 填满后，又要登记新页时，就按照一定的淘汰策略淘汰掉快表中的一个页。
 
-![使用 TLB 之后的地址翻译流程](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/page-table-tlb.png)
+![TLB 缓存地址转换结果的流程](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/virtual-memory-tlb-cache.png)
 
 由于页表也在主存中，没有 TLB 时，CPU 访问一个虚拟地址往往要先访问内存查页表，再访问真正的数据；多级页表下查表次数还会更多。TLB 命中时可以跳过页表查询，直接得到物理页帧号。
 
@@ -699,7 +738,7 @@ Page Fault 是 CPU 在地址翻译或页级权限检查无法直接完成时触�
 
 常见的页面置换算法有下面这 5 种（其他还有很多页面置换算法都是基于这些算法改进得来的）：
 
-![常见的页面置换算法](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/image-20230409113009139.png)
+![页面置换算法对比](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/memory-page-replacement.webp)
 
 1. **最佳页面置换算法（OPT，Optimal）**：优先选择淘汰的页面是以后永不使用的，或者是在最长时间内不再被访问的页面，这样可以保证获得最低的缺页率。但由于人们目前无法预知进程在内存下的若干页面中哪个是未来最长时间内不再被访问的，因而该算法无法实现，只是理论最优的页面置换算法，可以作为衡量其他置换算法优劣的标准。
 2. **先进先出页面置换算法（FIFO，First In First Out）** : 最简单的一种页面置换算法，总是淘汰最先进入内存的页面，即选择在内存中驻留时间最久的页面进行淘汰。该算法易于实现和理解，一般只需要通过一个 FIFO 队列即可满足需求。不过，它的性能并不是很好。
@@ -719,6 +758,32 @@ Page Fault 是 CPU 在地址翻译或页级权限检查无法直接完成时触�
 LRU 算法是实际使用中应用的比较多，也被认为是最接近 OPT 的页面置换算法。
 
 不过，需要注意的是，实际应用中这些算法会被做一些改进，就比如 InnoDB Buffer Pool（ InnoDB 缓冲池，MySQL 数据库中用于管理缓存页面的机制）就改进了传统的 LRU 算法，使用了一种称为"Adaptive LRU"的算法（同时结合了 LRU 和 LFU 算法的思想）。
+
+### ⭐️Swap、工作集和抖动分别是什么？
+
+**Swap** 是磁盘上的后备空间。匿名页没有对应的文件来源，物理内存紧张时，如果内核要回收这类页面，就可能先把它们写入 Swap；进程再次访问时，再从 Swap 读回内存。Swap 不是免费的内存扩容，频繁换入换出会明显拉高业务延迟。
+
+**工作集** 是进程在一段时间内真正频繁访问的页面集合。如果物理内存无法容纳主要进程的工作集，页面就会被频繁换出又换入，这种状态叫做 **抖动（Thrashing）**。此时 CPU 不一定忙于业务计算，大量时间可能耗在缺页处理、页面回收和磁盘 I/O 上。
+
+![Linux 页面回收思路](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/memory-page-reclaim.webp)
+
+排查时可以结合 `free -h`、`vmstat 1`、`/proc/vmstat` 和 `/proc/pressure/memory`，重点观察缺页、Swap 换入换出以及内存压力。
+
+### ⭐️Overcommit 和 OOM 是什么关系？
+
+Linux 允许进程申请的虚拟内存超过当前 RAM 和 Swap，这叫 **Overcommit**。因此，`malloc()` 或 `mmap()` 成功通常只表示虚拟地址空间申请成功，并不代表所有物理页已经准备好；很多物理页要等到首次访问时才会真正分配。
+
+当进程实际访问页面时，如果内核无法通过页面回收、写回或 Swap 获得足够内存，就可能触发 **OOM Killer**，选择一个或多个进程杀掉以释放内存。
+
+在容器环境里还要检查 cgroup 限制。宿主机有空闲内存，不代表容器还能继续使用；容器达到 `memory.max` 后，也可能先触发 cgroup 范围内的 OOM。
+
+### mmap、COW 和共享内存有什么关系？
+
+`mmap()` 会在进程的虚拟地址空间里创建一段映射，既可以映射文件，也可以创建匿名映射。映射建立时不一定马上读入数据，真正访问某个页面时才可能触发缺页异常。
+
+多个进程映射同一个文件时，内核可以让它们共享 Page Cache 中的物理页。共享内存 IPC 也是类似思路：不同进程的虚拟地址映射到同一批物理页，进程之间交换数据时无需每次经过内核拷贝。
+
+**COW（Copy-On-Write，写时复制）** 常见于 `fork()`。父子进程创建之初共享同一批物理页，页表先标记为只读；任何一方写入时都会触发缺页异常，内核再为写入方复制页面。
 
 ### 分页机制和分段机制有哪些共同点和区别？
 
@@ -775,11 +840,15 @@ LRU 算法是实际使用中应用的比较多，也被认为是最接近 OPT �
 
 I/O 多路复用解决的不是“单次读写更快”，而是**一个线程如何同时等待多个文件描述符的就绪事件**。应用把一批 fd 交给 `select`、`poll` 或 `epoll`，任意 fd 就绪时调用返回，再处理对应连接，适合大量连接空闲、少量连接活跃的场景。
 
+![网络读取中的两个阶段](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/io-multiplexing-io-two-phases.png)
+
 I/O 多路复用仍属于**同步 I/O**。内核只是通知“可以读/写了”，应用仍要自己调用 `read`/`recv`，内核缓冲区到用户缓冲区的数据复制并没有省掉。
 
 详细介绍：[I/O 多路复用详解](https://javaguide.cn/cs-basics/operating-system/io-multiplexing.html)
 
 ### ⭐️select、poll 和 epoll 有什么区别？
+
+![select、poll 和 epoll 对比](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/io-multiplexing-select-poll-epoll.png)
 
 - `select` 使用固定大小的 `fd_set` 位图，通常受 `FD_SETSIZE` 限制；每次都要传完整集合，返回后还要线性扫描。
 - `poll` 改用 `pollfd` 数组，绕开固定 1024 左右的位图限制，但仍要反复传递并扫描完整集合。
@@ -791,11 +860,15 @@ I/O 多路复用仍属于**同步 I/O**。内核只是通知“可以读/写了�
 
 零拷贝不是完全没有拷贝，而是**尽量避免 CPU 在内核缓冲区和用户缓冲区之间搬运数据**，从而减少 CPU 拷贝和用户态/内核态切换。传统 `read + write` 发送文件时，数据通常经历磁盘到 Page Cache、Page Cache 到用户缓冲区、用户缓冲区到 Socket 缓冲区、Socket 缓冲区到网卡四段路径；零拷贝重点减少中间由 CPU 完成的拷贝。
 
+![传统 read/write 的数据拷贝路径](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/zero-copy-traditional-read-write.png)
+
 它适合静态文件原样转发、大文件传输和消息队列日志发送。若数据需要 TLS 加密、压缩、格式转换或内容过滤，应用必须处理载荷，就很难一直走纯内核路径。
 
 详细介绍：[零拷贝详解](https://javaguide.cn/cs-basics/operating-system/zero-copy.html)
 
 ### mmap、sendfile 和 splice 有什么区别？
+
+![传统 read/write、mmap、sendfile 和 splice 对比](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/zero-copy-four-ways-comparison.png)
 
 - **`mmap + write`**：把文件映射到进程地址空间，省掉传统 `read` 的一次 CPU 拷贝，但写入 Socket 通常仍需拷贝。适合发送前还要读取、解析或修改数据。
 - **`sendfile`**：更适合“文件到 Socket”的原样发送，数据不进入用户态；支持 SG-DMA 时还可进一步减少 CPU 拷贝。
@@ -807,6 +880,8 @@ I/O 多路复用仍属于**同步 I/O**。内核只是通知“可以读/写了�
 
 ### 文件系统主要做了什么？
 
+![文件系统职责概览](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/file-system-responsibilities.webp)
+
 文件系统主要负责管理和组织计算机存储设备上的文件和目录，其功能包括以下几个方面：
 
 1. **存储管理**：将文件数据存储到物理存储介质中，并且管理空间分配，以确保每个文件都有足够的空间存储，并避免文件之间发生冲突。
@@ -814,7 +889,35 @@ I/O 多路复用仍属于**同步 I/O**。内核只是通知“可以读/写了�
 3. **目录管理**：目录的创建、删除、移动、重命名等等。
 4. **文件访问控制**：管理不同用户或进程对文件的访问权限，以确保用户只能访问其被授权访问的文件，以保证文件的安全性和保密性。
 
+### ⭐️文件、目录、inode、dentry 有什么关系？
+
+在 Linux/Unix 文件系统中，文件名通常不存放在 inode 里。
+
+![文件名、dentry 和 inode 的关系](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/file-inode-dentry-relation.webp)
+
+- **目录项**：保存文件名到 inode 号的映射。
+- **inode**：记录文件类型、权限、所有者、大小、时间戳、链接计数，以及数据块或 extent 的映射信息。
+- **dentry**：VFS 在内存中维护的目录项缓存，用来加速路径查找。它通常指向 inode，也可以缓存“不存在”的查找结果。
+- **数据块或 extent**：保存普通文件的实际内容。
+
+这也解释了为什么同一个文件可以有多个名字：多个目录项可以指向同一个 inode。同一文件系统内执行 `mv a.txt b.txt` 时，很多情况下只需修改目录项，不用移动文件内容。
+
+### open 一个文件时发生了什么？
+
+`open()` 不会把整个文件读入内存，它主要完成路径解析和打开对象创建。
+
+![路径到文件描述符](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/file-path-to-fd.webp)
+
+1. 从根目录或当前目录开始解析路径，逐级查找目录项和 dentry 缓存。
+2. 找到目标 inode 后，检查权限、打开标志和文件类型。
+3. 创建内核中的打开文件对象，记录文件偏移量、打开状态和读写标志等信息。
+4. 在当前进程的文件描述符表里分配一个最小可用的非负整数，也就是 fd。
+
+fd 是进程文件描述符表里的索引，不是 inode。`dup()`、`fork()` 之后，多个 fd 可能引用同一个打开文件对象，因此共享文件偏移量；两个进程分别 `open()` 同一个文件，通常会得到不同的打开文件对象，各自维护偏移量。
+
 ### ⭐️硬链接和软链接有什么区别？
+
+![硬链接和软链接对比](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/file-hardlink-symlink.webp)
 
 在 Linux/类 Unix 系统上，文件链接（File Link）是一种特殊的文件类型，可以在文件系统中指向另一个文件。常见的文件链接类型有两种：
 
@@ -843,6 +946,8 @@ I/O 多路复用仍属于**同步 I/O**。内核只是通知“可以读/写了�
 
 不一定。对于普通 buffered I/O，`write()` 成功通常只表示数据已被内核接收，常见情况是进入 Page Cache 并被标记为脏页，不代表已经持久化到底层设备。
 
+![文件写入到持久化路径](https://oss.javaguide.cn/github/javaguide/cs-basics/operating-system/file-write-persistence.webp)
+
 需要更强持久性时，可以使用：
 
 - `fsync()`：同步文件数据和关联元数据。
@@ -850,6 +955,14 @@ I/O 多路复用仍属于**同步 I/O**。内核只是通知“可以读/写了�
 - `O_SYNC`、`O_DSYNC` 等带同步语义的打开标志。
 
 还要注意 `write()` 可能只写入部分字节。创建文件、`rename()` 或 `unlink()` 后，如果要求目录项在掉电后也可靠持久化，通常还要对父目录文件描述符调用 `fsync()`。
+
+### 日志文件系统解决了什么问题？
+
+创建文件等操作往往要同时修改 inode、目录项、位图等多处元数据。如果机器在写入中途断电，文件系统就可能处于不一致状态。
+
+日志文件系统会先把即将进行的元数据变更写入日志区域，再更新正式位置。系统恢复时会扫描日志：完整提交但尚未写回正式位置的事务可以重放，没有完整提交的事务则会被丢弃。
+
+需要注意，日志机制主要保证**文件系统结构的一致性**，不等于替应用保证所有业务数据都不丢。事务级持久性仍然依赖应用正确使用 `fsync()`、控制写入顺序并提供恢复逻辑。
 
 ### 提高文件系统性能的方式有哪些？
 

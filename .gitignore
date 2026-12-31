@@ -5,6 +5,7 @@
 /node_modules
 /.vscode
 /dist
+/dist.zip
 *.bkp
 /.obsidian
 /.pnpm-store

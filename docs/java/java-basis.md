@@ -53,11 +53,15 @@ JRE 是运行已编译 Java 程序所需的环境，主要包含以下两个部�
 
 如果需要编写、编译 Java 程序或使用 JDK 附带的开发工具，就需要安装 JDK。某些会在运行时编译 Java 源码的应用程序（如 JSP 转换为 Servlet）也可能需要 JDK。Java 核心反射 API 属于运行时类库，使用反射本身并不要求安装完整 JDK。
 
-下图清晰展示了 JDK、JRE 和 JVM 的关系。
+下图左侧是 JDK 8 的典型布局，右侧是从 JDK 9 开始采用的模块化布局。
 
-![jdk-include-jre](https://oss.javaguide.cn/github/javaguide/java/basis/jdk-include-jre.png)
+::: center
 
-不过，从 JDK 9 开始，就不需要区分 JDK 和 JRE 的关系了，取而代之的是模块系统（JDK 被重新组织成 94 个模块）+ [jlink](http://openjdk.java.net/jeps/282) 工具（随 Java 9 一起发布的新命令行工具，用于生成自定义 Java 运行时映像，该映像仅包含给定应用程序所需的模块）。并且，从 JDK 11 开始，Oracle 不再提供单独的 JRE 下载。
+![JDK 8 的典型目录包含 jre，JDK 9 起可用 jlink 构建模块化运行时](https://oss.javaguide.cn/github/javaguide/java/basis/jdk-runtime-images.svg)
+
+:::
+
+从 JDK 9 开始，JDK 自带运行环境，但不再单独嵌套一个 `jre/` 目录。可以使用 [jlink](https://openjdk.org/jeps/282) 将应用所需的模块及其依赖打包成定制运行时。Oracle 从 JDK 11 起不再单独提供 JRE 下载。
 
 在 [Java 9 新特性概览](https://javaguide.cn/java/new-features/java9.html)这篇文章中，我在介绍模块化系统的时候提到：
 
@@ -1290,7 +1294,7 @@ public boolean equals(Object anObject) {
 
 `hashCode()` 定义在 JDK 的 `Object` 类中，这就意味着 Java 中的任何类都包含有 `hashCode()` 函数。另外需要注意的是：`Object` 的 `hashCode()` 方法是本地方法，也就是用 C 语言或 C++ 实现的。
 
-> ⚠️ 注意：该方法在 **Oracle OpenJDK8** 中默认是 "使用线程局部状态来实现 Marsaglia's xor-shift 随机数生成", 并不是 "地址" 或者 "地址转换而来", 不同 JDK/VM 可能不同。在 **Oracle OpenJDK8** 中有六种生成方式 (其中第五种是返回地址), 通过添加 VM 参数: -XX:hashCode=4 启用第五种。参考源码:
+> ⚠️ 注意：该方法在 **Oracle OpenJDK8** 中默认是 “使用线程局部状态来实现 Marsaglia's xor-shift 随机数生成”, 并不是 “地址” 或者 “地址转换而来”, 不同 JDK/VM 可能不同。在 **Oracle OpenJDK8** 中有六种生成方式 (其中第五种是返回地址), 通过添加 VM 参数: -XX:hashCode=4 启用第五种。参考源码:
 >
 > - <https://hg.openjdk.org/jdk8u/jdk8u/hotspot/file/87ee5ee27509/src/share/vm/runtime/globals.hpp>（1127 行）
 > - <https://hg.openjdk.org/jdk8u/jdk8u/hotspot/file/87ee5ee27509/src/share/vm/runtime/synchronizer.cpp>（537 行开始）
@@ -1695,6 +1699,13 @@ public static String getStr() {
 - **`Exception`** :程序本身可以处理的异常，可以通过 `catch` 来进行捕获。`Exception` 又可以分为 Checked Exception (受检查异常，必须处理) 和 Unchecked Exception (不受检查异常，可以不处理)。
 - **`Error`**：`Error` 属于程序无法处理的错误 ，~~我们没办法通过 `catch` 来进行捕获~~不建议通过`catch`捕获 。例如 Java 虚拟机运行错误（`Virtual MachineError`）、虚拟机内存不够错误(`OutOfMemoryError`)、类定义错误（`NoClassDefFoundError`）等 。这些异常发生时，Java 虚拟机（JVM）一般会选择线程终止。
 
+### ClassNotFoundException 和 NoClassDefFoundError 有什么区别？
+
+- **`ClassNotFoundException`** 是受检查异常，通常发生在程序通过 `Class.forName()`、`ClassLoader.loadClass()` 等方式动态加载类，却无法在类路径中找到目标类时。调用方可以捕获并处理它。
+- **`NoClassDefFoundError`** 是 `Error`，表示 JVM 在运行时需要某个编译期存在的类，却无法完成该类的定义或初始化。除了运行时缺少 JAR，类初始化失败后再次使用该类也可能触发这个错误。
+
+排查两者时都要检查依赖是否被正确打包、运行时类路径和依赖版本是否一致；遇到 `NoClassDefFoundError` 还要继续查看异常链，确认是否由静态初始化失败引起。
+
 ### ⭐️Checked Exception 和 Unchecked Exception 有什么区别？
 
 **Checked Exception** 即 受检查异常，Java 代码在编译过程中，如果受检查异常没有被 `catch` 或者 `throws` 关键字处理的话，就没办法通过编译。
@@ -1813,6 +1824,18 @@ Catch Exception -> RuntimeException
 相关 issue：<https://github.com/Snailclimb/JavaGuide/issues/190>。
 
 🧗🏻 进阶一下：从字节码角度分析 `try catch finally` 这个语法糖背后的实现原理。
+
+### ⭐️为什么优先使用 try-with-resources？
+
+`try-with-resources` 适用于实现了 `AutoCloseable` 或 `Closeable` 的资源。它会在 `try` 代码块结束后自动关闭资源，多个资源按声明的相反顺序关闭，之后才执行 `catch` 或 `finally`。
+
+```java
+try (BufferedReader reader = Files.newBufferedReader(path)) {
+    return reader.readLine();
+}
+```
+
+相比在 `finally` 中手动调用 `close()`，这种写法更简洁，也不容易遗漏资源释放。更重要的是，如果业务代码和 `close()` 同时抛出异常，业务异常会作为主异常继续抛出，关闭资源时的异常会被保存在 `getSuppressed()` 中，避免关闭异常覆盖真正的失败原因。
 
 ### ⭐️异常使用有哪些需要注意的地方？
 
@@ -2038,9 +2061,13 @@ CGLIB 是一个第三方的代码生成库。它的原理与 JDK 完全不同，
 
 AOP(Aspect-Oriented Programming:面向切面编程)能够将那些与业务无关，却为业务模块所共同调用的逻辑或责任（例如事务处理、日志管理、权限控制等）封装起来，便于减少系统的重复代码，降低模块间的耦合度，并有利于未来的可拓展性和可维护性。
 
-Spring AOP 就是基于动态代理的，如果要代理的对象，实现了某个接口，那么 Spring AOP 会使用 **JDK Proxy**，去创建代理对象，而对于没有实现接口的对象，就无法使用 JDK Proxy 去进行代理了，这时候 Spring AOP 会使用 **Cglib** 生成一个被代理对象的子类来作为代理，如下图所示：
+Spring AOP 使用运行时代理。目标对象有合适的业务接口，且未强制使用类代理时，通常使用 **JDK 动态代理**。没有合适的接口或显式启用类代理时，可以用 **CGLIB** 创建目标类的子类。
 
-![SpringAOPProcess](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/230ae587a322d6e4d09510161987d346.jpeg)
+::: center
+
+![JDK 代理实现业务接口，CGLIB 代理继承目标类，方法调用经代理进入拦截器链](https://oss.javaguide.cn/github/javaguide/system-design/framework/spring/proxy-types-and-invocation.svg)
+
+:::
 
 ## 注解
 
@@ -2208,6 +2235,6 @@ Java IO 流的 40 多个类都是从如下 4 个抽象类基类中派生出来�
 
 参考答案：[Java IO 模型详解](https://javaguide.cn/java/io/io-model.html)
 
-<div align="center">   
+<div align="center">
     <img src="https://oss.javaguide.cn/github/javaguide/gongzhonghaoxuanchuan.png" style="margin: 0 auto;" />  
 </div>

@@ -117,19 +117,25 @@ public class MultiThread {
 Java 线程在运行的生命周期中的指定时刻只可能处于下面 6 种不同状态的其中一个状态：
 
 - NEW: 初始状态，线程被创建出来但没有被调用 `start()`。
-- RUNNABLE: 运行状态，线程被调用了 `start()` 等待运行的状态。
-- BLOCKED：阻塞状态，需要等待锁释放。
+- RUNNABLE：可运行状态，线程正在执行或等待 CPU 调度。
+- BLOCKED：阻塞状态，线程正在等待获取对象的监视器锁。
 - WAITING：等待状态，表示该线程需要等待其他线程做出一些特定动作（通知或中断）。
-- TIMED_WAITING：超时等待状态，可以在指定的时间后自行返回而不是像 WAITING 那样一直等待。
+- TIMED_WAITING：限时等待状态，例如调用 `Thread.sleep(1000)` 或 `wait(1000)`。
 - TERMINATED：终止状态，表示该线程已经运行完毕。
 
 线程在生命周期中并不是固定处于某一个状态而是随着代码的执行在不同状态之间切换。
 
-Java 线程状态变迁图(图源：[挑错 |《Java 并发编程的艺术》中关于线程状态的三处错误](https://mp.weixin.qq.com/s/0UTyrJpRKaKhkhHcQtXAiA))：
+从 `Thread.State` 的角度看，调用 `start()` 后，线程从 NEW 进入 RUNNABLE。就绪和正在运行都属于 RUNNABLE。
 
-![Java 线程状态变迁图](https://oss.javaguide.cn/github/javaguide/java/concurrent/640.png)
+::: center
 
-由上图可以看出：线程创建之后它将处于 **NEW（新建）** 状态，调用 `start()` 方法后开始运行，线程这时候处于 **READY（可运行）** 状态。可运行状态的线程获得了 CPU 时间片（timeslice）后就处于 **RUNNING（运行）** 状态。
+![Java 线程的六种状态。wait 被唤醒或超时后要重新获得监视器，等待获取监视器时处于 BLOCKED](https://oss.javaguide.cn/github/javaguide/java/concurrent/thread-monitor-states.svg)
+
+:::
+
+无论是调用 `wait()` 的线程被唤醒，还是 `wait(t)` 超时，线程都要重新获得同一对象的监视器才能返回。能立即获得时，线程可以继续执行。图中的红线表示监视器仍由其他线程持有，此时线程进入 **BLOCKED**。
+
+关于线程状态的常见误解，可以参考[挑错 |《Java 并发编程的艺术》中关于线程状态的三处错误](https://mp.weixin.qq.com/s/0UTyrJpRKaKhkhHcQtXAiA)。
 
 > 在操作系统层面，线程有 READY 和 RUNNING 状态；而在 JVM 层面，只能看到 RUNNABLE 状态（图源：[HowToDoInJava](https://howtodoinJava.com/ "HowToDoInJava")：[Java Thread Life Cycle and Thread States](https://howtodoinJava.com/Java/multi-threading/Java-thread-life-cycle-and-thread-states/ "Java Thread Life Cycle and Thread States")），所以 Java 系统一般将这两个状态统称为 **RUNNABLE（运行中）** 状态。
 >
@@ -137,9 +143,9 @@ Java 线程状态变迁图(图源：[挑错 |《Java 并发编程的艺术》中
 
 ![RUNNABLE-VS-RUNNING](https://oss.javaguide.cn/github/javaguide/java/RUNNABLE-VS-RUNNING.png)
 
-- 当线程执行 `wait()` 方法之后，线程进入 **WAITING（等待）** 状态。进入等待状态的线程需要依靠其他线程的通知才能够返回到运行状态。
-- **TIMED_WAITING（超时等待）** 状态相当于在等待状态的基础上增加了超时限制，比如通过 `sleep（long millis）` 方法或 `wait（long millis）` 方法可以将线程置于 TIMED_WAITING 状态。当超时时间结束后，线程将会返回到 RUNNABLE 状态。
-- 当线程进入 `synchronized` 方法/块或者调用 `wait` 后（被 `notify`）重新进入 `synchronized` 方法/块，但是锁被其它线程占有，这个时候线程就会进入 **BLOCKED（阻塞）** 状态。
+- 调用无超时的 `wait()` 后，线程会释放该对象的监视器锁，进入 **WAITING**。
+- `sleep(t)` 和 `wait(t)` 在等待时间为正时都可以让线程进入 **TIMED_WAITING**。前者不会释放持有的监视器锁，后者会释放调用对象的监视器锁。
+- 线程尝试进入 `synchronized` 代码块，或在 `wait(t)` 超时后尝试重新获得监视器锁，如果锁仍由其他线程持有，就会进入 **BLOCKED**。
 - 线程在执行完了 `run()` 方法之后将会进入到 **TERMINATED（终止）** 状态。
 
 ### 什么是线程上下文切换?
@@ -507,6 +513,34 @@ public class Singleton {
 2. 在 volatile 写 **之后** 插入 `StoreLoad` 屏障：约束该写与后续读写的重排序，并配合 `volatile` 读建立 JMM 要求的可见性。
 
 这样，当线程 T2 读取 `uniqueInstance` 时（volatile 读），如果发现 `uniqueInstance != null`，那么可以保证该对象一定已经被完全初始化了。
+
+### ⭐️volatile 与 happens-before 有什么关系？
+
+JMM 规定：**对一个 `volatile` 变量的写操作，happens-before 于后续对同一个变量的读操作**。
+
+这个规则保证的不只是 `volatile` 变量自身的可见性。结合同一线程内的程序顺序规则和 happens-before 的传递性，写线程在写入 `volatile` 变量之前完成的普通写，也会对随后读到该 `volatile` 值的线程可见。
+
+```java
+private int data = 0;
+private volatile boolean ready = false;
+
+// 线程 A
+public void writer() {
+    data = 42;
+    ready = true;
+}
+
+// 线程 B
+public void reader() {
+    if (ready) {
+        System.out.println(data); // 一定能看到 42
+    }
+}
+```
+
+线程 A 中 `data = 42` happens-before `ready = true`；对 `ready` 的写又 happens-before 线程 B 对 `ready` 的后续读取。根据传递性，只要线程 B 读到 `ready == true`，就一定能看到此前对 `data` 的写入。
+
+这也是 `volatile` 适合做状态标志位的原因。不过，happens-before 解决的是可见性和有序性问题，不能让 `i++` 这类复合操作变成原子操作。
 
 ### volatile 可以保证原子性么？
 
@@ -1656,20 +1690,24 @@ public ScheduledThreadPoolExecutor(int corePoolSize) {
 
 `ThreadPoolExecutor` 3 个最重要的参数：
 
-- `corePoolSize`：默认情况下，即使空闲也会保留在线程池中的线程数量；未启用核心线程超时且工作线程少于该值时，新任务会优先触发创建线程。
+- `corePoolSize`：核心线程数。工作线程数小于该值时，提交任务会优先创建工作线程，即使已有线程空闲。
 - `maximumPoolSize`：线程池允许存在的最大工作线程数。
 - `workQueue`：当工作线程数达到 `corePoolSize` 后，新任务会先尝试进入队列；只有入队失败且工作线程数小于 `maximumPoolSize` 时，线程池才会继续创建线程。
 
 `ThreadPoolExecutor` 其他常见参数 :
 
-- `keepAliveTime`:当线程池中的线程数量大于 `corePoolSize`，即有非核心线程（线程池中核心线程以外的线程）时，这些非核心线程空闲后不会立即销毁，而是会等待，直到等待的时间超过了 `keepAliveTime` 才会被回收销毁。
+- `keepAliveTime` 表示空闲线程等待新任务的超时时间。默认情况下，工作线程数超过 `corePoolSize` 时，空闲线程才会因等待超时而退出。调用 `allowCoreThreadTimeOut(true)` 后，线程数降到核心值及以下时，空闲线程也可以超时退出。
 - `unit` : `keepAliveTime` 参数的时间单位。
 - `threadFactory` :executor 创建新线程的时候会用到。
 - `handler` :拒绝策略（后面会单独详细介绍一下）。
 
-下面这张图可以加深你对线程池中各个参数的相互关系的理解（图片来源：《Java 性能调优实战》）：
+假设线程池初始为空，核心线程数为 2，最大线程数为 4，队列容量为 2。连续提交 7 个任务，期间没有任务结束。第 3、4 个任务排队，第 5、6 个任务分别触发创建一个工作线程，第 7 个任务触发拒绝策略。
 
-![线程池各个参数的关系](https://oss.javaguide.cn/github/javaguide/java/concurrent/relationship-between-thread-pool-parameters.png)
+::: center
+
+![线程数达到核心值 2 后优先排队，队满后增至 4，继续提交触发拒绝策略](https://oss.javaguide.cn/github/javaguide/java/concurrent/pool-size-and-queue.svg)
+
+:::
 
 ### 线程池的核心线程会被回收吗？
 
@@ -2301,26 +2339,34 @@ AQS 解决了开发者在实现同步器时的复杂性问题。它提供了一�
 
 AQS 核心思想是，如果被请求的共享资源空闲，则将当前请求资源的线程设置为有效的工作线程，并且将共享资源设置为锁定状态。如果被请求的共享资源被占用，那么就需要一套线程阻塞等待以及被唤醒时锁分配的机制，这个机制 AQS 是基于 **CLH 锁**（Craig, Landin, and Hagersten locks） 进一步优化实现的。
 
-**CLH 锁** 对自旋锁进行了改进，是基于单链表的自旋锁。在多线程场景下，会将请求获取锁的线程组织成一个单向队列，每个等待的线程会通过自旋访问前一个线程节点的状态，前一个节点释放锁之后，当前节点才可以获取锁。**CLH 锁** 的队列结构如下图所示。
+**CLH 锁** 让每个等待线程记住自己的前驱节点，并自旋读取前驱的状态。这样就形成了一个逻辑队列。图中 B 观察 A，C 观察 B。A 释放锁后，B 可以获得锁，C 仍在等待 B。
 
-![CLH 锁的队列结构](https://oss.javaguide.cn/github/javaguide/open-source-project/clh-lock-queue-structure.png)
+::: center
+
+![CLH 队列中 B 自旋读取 A 的状态，C 读取 B 的状态，A 释放锁后 B 先获得锁](https://oss.javaguide.cn/github/javaguide/java/concurrent/clh-predecessor-spin.svg)
+
+:::
 
 AQS 中使用的 **等待队列** 是 CLH 锁队列的变体（接下来简称为 CLH 变体队列）。
 
-AQS 的 CLH 变体队列是一个双向队列，会暂时获取不到锁的线程将被加入到该队列中，CLH 变体队列和原本的 CLH 锁队列的区别主要有两点：
+以 JDK 8 为例，AQS 的等待队列与经典 CLH 锁队列有两点区别。
 
-- 由 **自旋** 优化为 **自旋 + 阻塞**：自旋操作的性能很高，但大量的自旋操作比较占用 CPU 资源，因此在 CLH 变体队列中会先通过自旋尝试获取锁，如果失败再进行阻塞等待。
-- 由 **单向队列** 优化为 **双向队列**：在 CLH 变体队列中，会对等待的线程进行阻塞操作，当队列前边的线程释放锁之后，需要对后边的线程进行唤醒，因此增加了 `next` 指针，成为了双向队列。
+- **等待方式**：经典 CLH 锁让线程自旋读取前驱状态。AQS 中排队的线程在满足条件时重试获取锁，仍需等待时可以通过 `LockSupport.park()` 挂起，减少 CPU 消耗。
+- **节点关系**：经典 CLH 锁由线程保存前驱引用。AQS 在节点上显式维护前驱和后继链接，方便查找等待线程、唤醒后继和处理取消。
 
-AQS 将每条请求共享资源的线程封装成一个 CLH 变体队列的一个结点（Node）来实现锁的分配。在 CLH 变体队列中，一个节点表示一个线程，它保存着线程的引用（thread）、 当前节点在队列中的状态（waitStatus）、前驱节点（prev）、后继节点（next）。
+在 JDK 8 中，AQS 用 `Node` 表示排队等待的线程。节点中有线程引用（`thread`）、等待状态（`waitStatus`）、前驱（`prev`）和后继（`next`）等字段。头节点的 `thread` 为空，不能用它判断谁持有锁。
 
 AQS 中的 CLH 变体队列结构如下图所示：
 
 ![CLH 变体队列结构](https://oss.javaguide.cn/github/javaguide/java/concurrent/clh-queue-structure-bianti.png)
 
-AQS(`AbstractQueuedSynchronizer`)的核心原理图：
+以 `ReentrantLock` 为例，线程 A 完全释放锁后会唤醒等待的线程 B。**被唤醒的 B 还需要重新竞争锁**。下图展示了 B 重试成功的情况。
 
-![CLH 变体队列](https://oss.javaguide.cn/github/javaguide/java/concurrent/clh-queue-state.png)
+::: center
+
+![A 完全释放锁后唤醒 B，B 重试获锁后才更新头节点，C 继续等待](https://oss.javaguide.cn/github/javaguide/java/concurrent/aqs-retry-after-wakeup.svg)
+
+:::
 
 AQS 使用 **int 成员变量 `state` 表示同步状态**，通过内置的 **线程等待队列** 来完成获取资源线程的排队工作。
 
@@ -2348,7 +2394,7 @@ protected final boolean compareAndSetState(int expect, int update) {
 }
 ```
 
-以 `ReentrantLock` 为例，`state` 初始值为 0，表示未锁定状态。A 线程 `lock()` 时，会调用 `tryAcquire()` 独占该锁并将 `state+1`。此后，其他线程再 `tryAcquire()` 时就会失败，直到 A 线程 `unlock()` 到 `state=`0（即释放锁）为止，其它线程才有机会获取该锁。当然，释放锁之前，A 线程自己是可以重复获取此锁的（`state` 会累加），这就是可重入的概念。但要注意，获取多少次就要释放多少次，这样才能保证 state 是能回到零态的。
+在上图的例子中，`state` 从 1 变为 0，表示 A 已完全释放锁。B 成功获取锁后，`state` 又变为 1。如果同一线程重入，每多获取一次锁，`state` 就加 1，每调用一次 `unlock()` 就减 1，减到 0 才算完全释放。
 
 再以 `CountDownLatch` 为例，`state` 初始化为 N，表示需要等待 N 次 `countDown()` 调用。N 表示事件数或计数次数，不要求与线程数一致；同一个线程可以调用多次，也可以由多个线程分别调用。当 `state` 变为 0 时，等待队列中因调用 `await()` 而阻塞的线程会被唤醒并继续执行。
 
