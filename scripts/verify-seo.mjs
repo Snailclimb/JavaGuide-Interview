@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -79,10 +80,17 @@ check(
   "旧 PDF 页面提供静态托管可用的跳转兜底",
 );
 
+const removedInterview =
+  "real-interview-experience/dachang/2025-alibaba-taotian-1.html";
+check(
+  !existsSync(path.join(distDir, removedInterview)),
+  "不再生成已删除的淘天一面面经",
+);
+
 for (const excludedUrl of [
   "https://interview.javaguide.cn/interview-preparation/pdf-interview-javaguide.html",
   "https://interview.javaguide.cn/real-interview-experience/2025-alibaba-taotian-1.html",
-  "https://interview.javaguide.cn/real-interview-experience/dachang/2025-alibaba-taotian-1.html",
+  `https://interview.javaguide.cn/${removedInterview}`,
 ]) {
   check(!sitemapXml.includes(excludedUrl), `sitemap 排除 ${excludedUrl}`);
 }
