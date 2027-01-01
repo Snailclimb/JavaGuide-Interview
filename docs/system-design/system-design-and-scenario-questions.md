@@ -20,14 +20,6 @@ head:
 
 <!-- markdownlint-disable MD013 -->
 
-:::: tip 推荐阅读
-
-这篇突击版适合面试前快速查缺补漏。如果你希望系统准备这类开放题，推荐重点阅读 **[《后端面试高频系统设计&场景题》](https://javaguide.cn/zhuanlan/back-end-interview-high-frequency-system-design-and-scenario-questions.html)**。
-
-小册整理了 **30+ 道高频系统设计和场景题**，除了秒杀、短链和海量数据处理，还覆盖动态线程池、站内消息、Feed 流、排行榜、订单超时取消、大文件上传、认证风控与分布式一致性等问题，内容比本文展开得更完整。
-
-::::
-
 这部分内容会综合用到 [JavaGuide](https://javaguide.cn/) 下面几个专题的知识：
 
 - [高性能系统常见面试题总结](https://javaguide.cn/high-performance/high-performance-system-interview-questions.html)
@@ -478,7 +470,7 @@ WHERE id = ?
 
 ## 更多系统设计与场景题
 
-本文只保留了适合快速复习的高频题。想继续准备动态线程池、Feed 流、点赞、优惠券、红包、第三方授权登录、敏感信息处理、网站 UV 统计等问题，可以继续阅读 **[《后端面试高频系统设计&场景题》](https://javaguide.cn/zhuanlan/back-end-interview-high-frequency-system-design-and-scenario-questions.html)**。
+本文只保留了适合快速复习的高频题。想继续准备动态线程池、Feed 流、点赞、优惠券、红包、第三方授权登录、敏感信息处理、网站 UV 统计等问题，可以继续阅读 **[CGuide《后端面试系统设计》](https://cguide.cn/books/backend-system-design/)**。
 
 小册按照系统设计案例、高频场景题、认证安全与风控、大数据量场景、并发控制与分布式一致性等专题整理了 **30+ 道题**，适合在突击版之后进行系统复习。
 

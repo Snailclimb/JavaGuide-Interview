@@ -37,12 +37,12 @@ const isHidden = ref(false);
 const pageData = usePageData();
 
 const STORAGE_KEY = "javaguide-interview-layout-hidden";
-const IMMERSIVE_TITLE = "JavaGuide 面试题 - 沉浸式阅读中";
+const IMMERSIVE_TITLE = "JavaGuide 面试突击版 - 沉浸式阅读中";
 
 // 计算当前页面的原始标题
 const originalTitle = computed(() => {
   const title = pageData.value.title;
-  const siteTitle = "JavaGuide 面试题";
+  const siteTitle = "JavaGuide 面试突击版";
   return title ? `${title} | ${siteTitle}` : siteTitle;
 });
 

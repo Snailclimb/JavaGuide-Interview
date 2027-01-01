@@ -1,3 +1,5 @@
+@use "./home-projects";
+
 body {
   @media (min-width: 1440px) {
     font-size: 16px;
@@ -9,6 +11,22 @@ body {
 .theme-hope-content img {
   max-width: 100%;
   height: auto;
+}
+
+#markdown-content img.article-figure {
+  display: block;
+  margin: 1.25rem auto;
+}
+
+// 列表中的旧目录锚点和标题一样，给固定导航栏留出空间。
+.catalog-anchor {
+  position: relative;
+  top: calc(-1rem - var(--navbar-height));
+}
+
+.vp-page-title h1,
+#main-description {
+  text-wrap: balance;
 }
 
 // ============================================
@@ -153,5 +171,15 @@ html.layout-hidden {
       max-width: 100% !important;
       padding: 1rem 3rem !important;
     }
+  }
+}
+
+@media print {
+  .cguide-banner,
+  .cguide-projects,
+  .home-project-heading,
+  .home-project-actions,
+  .layout-toggle-btn {
+    display: none !important;
   }
 }

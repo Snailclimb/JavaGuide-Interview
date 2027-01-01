@@ -1,0 +1,82 @@
+.vp-project-home .vp-hero-action {
+  &.default {
+    background: var(--vp-c-accent-soft);
+    color: var(--vp-c-accent);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--vp-c-accent-bg);
+      color: var(--vp-c-white);
+    }
+  }
+
+  @media (max-width: 359px) {
+    margin-inline: 5px;
+    padding-inline: 12px;
+  }
+}
+
+#markdown-content .home-project-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 1.5rem;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--vp-c-border);
+
+  h2 {
+    margin: 0;
+    padding: 0;
+    border: none;
+    scroll-margin-top: calc(var(--navbar-height) + 1rem);
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+#markdown-content .home-project-actions p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 22px;
+  margin: 18px 0 0;
+  font-size: 15px;
+  font-family: -apple-system, "PingFang SC", system-ui, sans-serif;
+
+  a {
+    padding-block: 6px;
+    white-space: nowrap;
+  }
+
+  a:first-child {
+    padding: 8px 21px;
+    border-radius: 22px;
+    background: var(--vp-c-accent-soft);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 550px) {
+  #markdown-content .home-project-heading h2 {
+    font-size: clamp(18px, 5.6vw, 21px);
+  }
+
+  #markdown-content .home-project-heading p,
+  #markdown-content .home-project-actions p {
+    font-size: 14px;
+  }
+
+  #markdown-content .home-project-actions p {
+    column-gap: 14px;
+
+    a:first-child {
+      padding-inline: 12px;
+    }
+  }
+}

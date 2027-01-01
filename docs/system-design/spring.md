@@ -1307,7 +1307,7 @@ Spring Boot 加载配置文件的优先级设计得非常灵活，主要是为�
 
 ### ⭐️更多 SpringBoot 面试题
 
-更多 **Spring Boot** 相关的面试题欢迎加入我的知识星球，已经整理到了[《Java 面试指北》](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html)中。
+更多 **Spring Boot** 相关的面试题整理在[《Java 面试指北》](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html)中。
 
 很多 Spring Boot 重要的新特性都已经同步到了这篇文章中，质量很高，保证内容与时俱进！
 

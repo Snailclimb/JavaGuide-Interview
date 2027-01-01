@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mark" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="14" fill="#2c4c6b"/>
+    <path fill="#faf6ea" d="M54 11H30C2 11 2 53 30 53H54V44H30C14 44 14 20 30 20H54Z"/>
+    <path fill="#f1c47a" d="M36 20H47V38L41.5 34L36 38Z"/>
+  </symbol>
+  <symbol id="project" viewBox="0 0 40 40">
+    <rect x="3" y="7" width="32" height="27" rx="4"/>
+    <path d="M3 15h31" fill="none"/>
+    <circle cx="8" cy="11" r="1" fill="#155045" stroke="none"/>
+    <circle cx="12" cy="11" r="1" fill="#155045" stroke="none"/>
+    <path d="m14 21-4 4 4 4m11-8 4 4-4 4m-4-10-3 11" fill="none"/>
+    <path d="M32 1q.8 7 7 8-6.2 1-7 8-1-7-7-8 6-1 7-8Z" fill="#ffda85"/>
+  </symbol>
+  <symbol id="chat" viewBox="0 0 40 40">
+    <path d="M19 32h9l7 5v-5q3-.4 3-4v-9q0-4-4-4H19q-4 0-4 4v9q0 4 4 4Z" fill="#ffda85"/>
+    <path d="M7 4h18q5 0 5 5v10q0 5-5 5H15l-9 6v-6q-4-1-4-5V9q0-5 5-5Z"/>
+    <path d="M9 14h.5m6.5 0h.5m6.5 0h.5" stroke-width="3.3"/>
+  </symbol>
+  <symbol id="bot" viewBox="0 0 40 40">
+    <path d="M20 13V8" fill="none"/>
+    <circle cx="20" cy="5" r="3.5" fill="#ffce71"/>
+    <rect x="4" y="12" width="32" height="23" rx="7"/>
+    <rect x="9" y="17" width="22" height="12" rx="5" fill="#ffffef"/>
+    <path d="M14 22v2m12-2v2M1 21v6m38-6v6" stroke-width="3" />
+  </symbol>
+  <symbol id="infra" viewBox="0 0 40 40">
+    <path d="M3 8v24c0 7 24 7 24 0V8"/>
+    <ellipse cx="15" cy="8" rx="12" ry="5.5"/>
+    <path d="M3 16q12 9 24 0M3 25q12 9 24 0" fill="none"/>
+    <rect x="17" y="19" width="21" height="18" rx="3" fill="#fff0c9"/>
+    <path d="m21 24 4 4-4 4m7-1h6" fill="none"/>
+  </symbol>
+  <symbol id="folder" viewBox="0 0 40 40">
+    <path d="M3 32V9a3 3 0 0 1 3-3h9l5 5h12a3 3 0 0 1 3 3v16L31 34H6q-3 0-3-2Z"/>
+    <path d="M4 34 9 17h30l-5 17Z" fill="#ffda85"/>
+    <path d="M14 22h13" fill="none" stroke="#fff"/>
+  </symbol>
+  <symbol id="journal" viewBox="0 0 40 40">
+    <rect x="5" y="3" width="25" height="34" rx="3"/>
+    <path d="M11 4v32M2 10h5M2 20h5M2 30h5M16 10h8M16 16h6" fill="none"/>
+    <path d="m20 29 12-20 6 4-12 20-7 4Z" fill="#ffda85"/>
+    <path d="m29 14 6 4M20 29l6 4" fill="none"/>
+  </symbol>
+</svg>

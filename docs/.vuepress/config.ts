@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { viteBundler } from "@vuepress/bundler-vite";
 import { defineUserConfig } from "vuepress";
+import { getArticleImageSize } from "./articleImageSizes.js";
 import theme from "./theme.js";
 
 const require = createRequire(import.meta.url);
@@ -15,7 +16,7 @@ export default defineUserConfig({
 
   title: "JavaGuide 面试突击版",
   description:
-    "JavaGuide 面试突击版是面向 Java 后端面试和后端通用面试的快速复习指南，覆盖 Java、MySQL、Redis、Spring 事务、微服务、消息队列、高性能、计算机基础、Linux、分布式、高可用、系统设计、认证授权和 Web 安全等核心考点。",
+    "JavaGuide 面试突击版按后端开发、编程语言、计算机基础、AI Agent 四个方向整理高频面试题，结合 Java、Go、Python 代码、图解和项目追问，帮助校招和社招读者复习。",
   lang: "zh-CN",
 
   head: [
@@ -57,6 +58,26 @@ export default defineUserConfig({
   }),
 
   theme,
+
+  // 提前给长文配图占位，避免从专题页跳到某一题后被图片加载挤走。
+  extendsMarkdown(md) {
+    const image = md.renderer.rules.image!;
+    md.renderer.rules.image = (tokens, index, options, env, renderer) => {
+      const token = tokens[index];
+      if (!token.attrGet("width") && !token.attrGet("height")) {
+        const size = getArticleImageSize(
+          env?.filePath,
+          token.attrGet("src") ?? "",
+        );
+        if (size) {
+          token.attrJoin("class", "article-figure");
+          token.attrSet("width", String(size[0]));
+          token.attrSet("height", String(size[1]));
+        }
+      }
+      return image(tokens, index, options, env, renderer);
+    };
+  },
 
   pagePatterns: [
     "**/*.md",

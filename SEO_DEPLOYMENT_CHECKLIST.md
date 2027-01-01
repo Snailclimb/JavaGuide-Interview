@@ -13,8 +13,9 @@
 - HTML、XML、JSON、RSS、robots 等非 `assets/` 文件跟随新版本删除。
 - `dist/assets/` 只增量覆盖，旧 hash 资源保留一段时间，避免旧 HTML 或 CDN 缓存引用的 chunk 变成 404。
 - Google/Bing 验证文件和 IndexNow key 文件部署后重新放回站点根目录。
-- CDN 优先刷新 `/`、`/home.html`、旧 PDF 地址、`/sitemap.xml`、`/robots.txt`、`/atom.xml`、`/rss.xml`、`/feed.json` 和本次变更页面。
-- 在源站或 CDN 配置旧 PDF 地址 → 主站新地址的永久跳转。仓库中的 `_redirects` 可直接用于支持该格式的平台；其他平台按同样映射配置 301。
+- CDN 优先刷新 `/`、`/home.html`、PDF 资料、优质面经汇总和常见面试题自测的旧地址、`/sitemap.xml`、`/robots.txt`、`/atom.xml`、`/rss.xml`、`/feed.json` 和本次变更页面。
+- 如果平台不读取 [`_redirects`](docs/.vuepress/public/_redirects)，在源站或 CDN 按文件中的映射配置 301。跳转规则应优先于同名 HTML 文件生效。
+- 保留三个旧地址的 HTML 跳转页，供发布脚本校验线上历史地址。即使平台未启用 301，浏览器也能通过页面自动跳转或手动链接进入主站。
 - `/` 是品牌落地页，`/home.html` 是 Java 后端面试题知识目录；两个页面都长期保留并使用各自的 canonical。
 - 已永久删除且没有替代内容的页面返回 404 或 410，不要统一跳转到首页。
 
@@ -67,6 +68,8 @@ INDEXNOW_KEY=你的 IndexNow Key pnpm indexnow:submit --sitemap
 curl -I https://interview.javaguide.cn/
 curl -I https://interview.javaguide.cn/home.html
 curl -I https://interview.javaguide.cn/interview-preparation/pdf-interview-javaguide.html
+curl -I https://interview.javaguide.cn/interview-preparation/interview-experience.html
+curl -I https://interview.javaguide.cn/interview-preparation/self-test-of-common-interview-questions.html
 curl -s https://interview.javaguide.cn/robots.txt
 curl -s https://interview.javaguide.cn/sitemap.xml | head
 ```
@@ -89,8 +92,8 @@ NODE
 
 - `robots.txt` 包含 `Sitemap: https://interview.javaguide.cn/sitemap.xml`。
 - sitemap 中没有 `TODO.md`、snippet、内部草稿页面。
-- 根首页和 `/home.html` 都是 `weekly`，旧 PDF 地址不出现在 sitemap 中。
-- `/` 和 `/home.html` 分别使用自己的 canonical；旧 PDF 地址以 301 跳转到主站新页面。
+- 根首页和 `/home.html` 都是 `weekly`，各自保留独立的 canonical。
+- 三个旧地址都返回 301，`Location` 指向 `https://javaguide.cn` 下的同路径文章，sitemap 和订阅源均不收录旧地址。
 - 重点页面包含标题、描述、canonical、Open Graph 和 JSON-LD。
 - `pnpm seo:verify` 校验通过。
 - DocSearch 能搜到最新页面。

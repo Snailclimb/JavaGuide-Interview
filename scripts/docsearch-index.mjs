@@ -135,6 +135,8 @@ function extractRecords(url, html) {
     return [];
   }
 
+  contentRoot.find("[data-docsearch-ignore]").remove();
+
   const title =
     textOf($, ".vp-page-title h1") ||
     textOf($, "main h1") ||
@@ -186,9 +188,10 @@ function extractRecords(url, html) {
         currentAnchor = $(element).attr("id") || currentAnchor;
       }
 
+      // 正文容器也有 id，查到它会让所有答案的搜索结果都跳到文章开头。
       const anchor =
         $(element).attr("id") ||
-        $(element).closest("[id]").attr("id") ||
+        $(element).parentsUntil("#markdown-content", "[id]").attr("id") ||
         currentAnchor;
 
       records.push(

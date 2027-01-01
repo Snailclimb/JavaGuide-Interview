@@ -1,14 +1,27 @@
 import { sidebar } from "vuepress-theme-hope";
+import {
+  aiAgent,
+  backendGroups,
+  csBasics,
+  languages,
+} from "../interviewTopics.js";
+
+const catalog = {
+  text: "面试题目录",
+  icon: "mdi:book-open-outline",
+  link: "/home.md",
+};
+const languageSidebar = [catalog, ...languages];
 
 export default sidebar({
+  "/java/": languageSidebar,
+  "/go/": languageSidebar,
+  "/python/": languageSidebar,
+  "/cs-basics/": [catalog, csBasics],
+  "/ai/": [catalog, aiAgent],
   "/": [
-    {
-      text: "项目介绍",
-      icon: "mdi:star-outline",
-      collapsible: true,
-      prefix: "intro/",
-      children: ["faq"],
-    },
+    catalog,
+    ...backendGroups,
     {
       text: "面试准备（必看）",
       icon: "mdi:account-question-outline",
@@ -26,81 +39,9 @@ export default sidebar({
       ],
     },
     {
-      text: "Java",
-      icon: "mdi:language-java",
-      collapsible: false,
-      prefix: "java/",
-      children: [
-        "java-basis",
-        "java-new-features",
-        "java-collection",
-        "java-concurrent",
-        "java-jvm",
-      ],
-    },
-    {
-      text: "计算机基础",
-      icon: "mdi:desktop-classic",
-      collapsible: false,
-      prefix: "cs-basics/",
-      children: [
-        "network",
-        "operating-system",
-        "linux-interview-questions",
-        "data-structure",
-        "algorithms",
-      ],
-    },
-    {
-      text: "数据库和缓存",
-      icon: "mdi:database-outline",
-      collapsible: false,
-      prefix: "database/",
-      children: ["mysql", "redis"],
-    },
-    {
-      text: "系统设计",
-      icon: "mdi:palette-swatch-outline",
-      collapsible: false,
-      prefix: "system-design/",
-      children: [
-        "system-design-and-scenario-questions",
-        "authentication-and-authorization-interview-questions",
-        "security-interview-questions",
-        "spring",
-        "design-pattern",
-      ],
-    },
-    {
-      text: "高性能",
-      icon: "mdi:speedometer",
-      collapsible: false,
-      prefix: "high-performance/",
-      children: [
-        "high-performance-system-interview-questions",
-        "message-queue-interview-questions",
-      ],
-    },
-    {
-      text: "高可用",
-      icon: "mdi:shield-check-outline",
-      collapsible: false,
-      prefix: "high-availability/",
-      children: ["high-availability-system-interview-questions"],
-    },
-    {
-      text: "分布式系统",
-      icon: "mdi:lan",
-      collapsible: false,
-      prefix: "distributed-system/",
-      children: ["distributed-system", "microservices-interview-questions"],
-    },
-    {
-      text: "测开",
-      icon: "mdi:test-tube",
-      collapsible: false,
-      prefix: "other/",
-      children: ["test-development"],
+      text: "常见问题",
+      icon: "mdi:help-circle-outline",
+      link: "/intro/faq.md",
     },
   ],
 });

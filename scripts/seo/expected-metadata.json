@@ -1,8 +1,8 @@
 {
   "published": {
     "/": {
-      "description": "JavaGuide 面试突击版是一份面向 Java 后端面试和后端通用面试的快速复习指南，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、Spring 事务、微服务、消息队列、高性能、计算机基础、分布式、高可用、系统设计、认证授权和 Web 安全等高频考点。",
-      "title": "Java 后端面试题与复习指南 | JavaGuide 面试突击版"
+      "description": "JavaGuide 面试突击版是一份免费开源的后端与 AI 应用开发面试指南。按后端开发、编程语言、计算机基础、AI Agent 四个方向整理高频题，结合 Java、Go、Python 代码和项目案例，复习数据库、网络、系统设计、RAG 与工具调用。",
+      "title": "后端开发、编程语言、计算机基础与 AI Agent 面试题 | JavaGuide 面试突击版"
     },
     "/cs-basics/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E5%90%88%E9%9B%86.html": {
       "description": "计算机基础面试知识合集：涵盖计算机网络、操作系统、数据结构与算法等核心内容，适合Java后端面试快速突击复习使用。内容覆盖计算机网络基础、HTTP、WebSocket、PING等重点。结合 JavaGuide 面试突击版知识体系梳理 计算机基础 / 计算机基础合集.Html 的核心概念、常见问题和高频面试考点等核心内。",
@@ -57,8 +57,8 @@
       "title": "消息队列面试题总结：可靠性、重复消费、顺序消息与消息积压 | JavaGuide 面试突击版"
     },
     "/home.html": {
-      "description": "JavaGuide 面试突击版首页聚合 Java 后端面试高频知识入口，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring 事务、微服务、消息队列、高性能、计算机基础、高可用、分布式、系统设计、认证授权和 Web 安全，适合校招社招面试前快速查缺补漏。",
-      "title": "Java 后端面试题大全与知识目录 | JavaGuide 面试突击版"
+      "description": "JavaGuide 面试突击版按后端开发、编程语言、计算机基础和 AI Agent 整理面试题。包含 MySQL、Redis、Spring、分布式系统、Java、Go、Python、计算机网络、操作系统、大模型、RAG 与 Agent 项目面试。",
+      "title": "后端与 AI Agent 面试题目录 | JavaGuide 面试突击版"
     },
     "/interview-preparation/how-to-handle-interview-nerves.html": {
       "description": "面试太紧张怎么办：分享应对面试紧张情绪的实用技巧，包括调整心态、充分准备、模拟面试、遇到不会的问题如何处理，以及面试后复盘的方法。内容覆盖试着接受紧张情绪，调整心态、提前准备，减少不确定性、遇到不会的问题不要慌、面试结束后的复盘等重点。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / How To Ha。",
@@ -71,10 +71,6 @@
     "/interview-preparation/internship-experience.html": {
       "description": "校招没有实习经历怎么办：针对没有实习经验的应届生，详解如何通过补强项目经历、完善简历、准备技术面试三个方面来弥补，提升求职竞争力。内容覆盖补强项目经历、完善简历、准备技术面试、实习经历怎样写得更出彩？等重点。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Internship Experience.H。",
       "title": "校招没有实习经历怎么办？项目、简历与技术面试准备指南 | JavaGuide 面试突击版"
-    },
-    "/interview-preparation/interview-experience.html": {
-      "description": "优质Java后端面经汇总：精选30+篇高质量Java后端面经，涵盖校招社招、大厂中小厂，帮助你了解真实面试流程和常见问题，为面试做好充分准备。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Interview Experience.Html 的核心概念、常见问题和高频面试考点，适合后端开发者面试复习等。",
-      "title": "Java 后端优质面经汇总：校招、社招与大厂面试（付费） | JavaGuide 面试突击版"
     },
     "/interview-preparation/java-roadmap.html": {
       "description": "2026最新Java学习路线图：4万字详细讲解Java后端开发完整学习路径，从Java基础到进阶，涵盖Spring全家桶、MySQL、Redis、分布式微服务等技术栈，附配套学习资源推荐。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Java Roadmap.Html 的核心概念等核心内容。",
@@ -92,16 +88,12 @@
       "description": "程序员简历编写指南：涵盖简历模板推荐、简历排版技巧、个人信息填写、求职意向、教育经历、专业技能描述、项目经历撰写等核心内容，助你写出一份高质量的技术简历。内容覆盖简历模板、简历内容、STAR 法则和 FAB 法则、建议等重点。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Resume Guide.H。",
       "title": "程序员简历编写指南：简历模板、项目经历与技能描述 | JavaGuide 面试突击版"
     },
-    "/interview-preparation/self-test-of-common-interview-questions.html": {
-      "description": "Java常见面试题自测：按照面试提问方式整理Java核心知识点的高频面试题，每道题都标注重要程度和提示信息，帮助你高效检验面试准备情况。结合 JavaGuide 面试突击版知识体系梳理 面试准备 / Self Test Of Common Interview Questions.Html 的核心概念等核心内容。",
-      "title": "Java 高频面试题自测：核心知识点查漏补缺（付费） | JavaGuide 面试突击版"
-    },
     "/interview-preparation/teach-you-how-to-prepare-for-the-interview-hand-in-hand.html": {
       "description": "如何高效准备Java面试：从求职导向学习、了解招聘时间、获取招聘信息、完善简历到技术面试准备的完整攻略，帮助程序员系统性地备战面试，少走弯路。内容覆盖尽早以求职为导向来学习、了解投递简历的黄金时间、知道如何获取招聘信息、多花点时间完善简历等重点。",
       "title": "如何高效准备 Java 面试？简历、八股文与算法备战指南 | JavaGuide 面试突击版"
     },
     "/intro/faq.html": {
-      "description": "JavaGuide面试突击版常见问题解答：介绍为什么要单独制作面试突击版、如何获取最新版本PDF、如何学习本项目以及如何参与贡献等常见问题。内容覆盖为什么要再单独弄一个面试突击版？、如何获取最新版本？、如何学习本项目？、如何贡献？等重点。结合 JavaGuide 面试突击版知识体系梳理 项目介绍 / Faq.Html。",
+      "description": "JavaGuide 面试突击版和完整版有什么区别？如何复习后端开发、编程语言、计算机基础和 AI Agent，获取 PDF，查找 CGuide 项目教程，反馈文章问题并参与维护？",
       "title": "JavaGuide 面试突击版常见问题：PDF 获取、学习方法与项目贡献 | JavaGuide 面试突击版"
     },
     "/java/": {
@@ -153,5 +145,50 @@
       "title": "系统设计与场景题总结：答题框架、秒杀、短链与数据一致性 | JavaGuide 面试突击版"
     }
   },
-  "new": {}
+  "new": {
+    "/ai/": {
+      "description": "准备 AI 应用开发面试，怎么把大模型、Agent、RAG 和系统设计放在同一个项目里讲清楚？这份指南从智能客服处理退货申请讲起，沿着查询退货政策、核对订单、创建工单的过程，分析面试官可能追问的技术细节。你可以根据项目经验选择复习重点，结合五个专题的面试题和项目复盘表，练习讲清技术选型、故障排查和效果评估。",
+      "title": "AI Agent 面试指南：大模型、RAG、系统设计与项目复盘 | JavaGuide 面试突击版"
+    },
+    "/ai/interview-questions/agent-interview-questions.html": {
+      "description": "准备 AI Agent 面试，怎么讲清 Agent 和工作流的区别？从查询订单、创建工单和修复代码缺陷讲起，用流程图解释 Agent Loop，举例区分短期记忆和长期记忆、MCP 和 Function Calling，分析工作流恢复与多 Agent 协作中的常见问题。",
+      "title": "AI Agent 面试题 | JavaGuide 面试突击版"
+    },
+    "/ai/interview-questions/agent-project-interview-guide.html": {
+      "description": "Agent 项目面试怎么讲？以售后助手创建工单为例，演示如何用 30 秒和 3 分钟介绍项目，如何从一次请求讲到系统架构、技术选型和工具调用。遇到工单接口超时或模型选错工具，怎么用调用记录定位原因？怎样避免重复创建工单？如何验证修复效果？附项目复盘表和面试自测清单，方便你梳理自己负责的功能和能证明效果的指标。",
+      "title": "Agent 项目面试怎么讲？从系统架构、技术选型到 Badcase 复盘 | JavaGuide 面试突击版"
+    },
+    "/ai/interview-questions/ai-system-design-interview-questions.html": {
+      "description": "系统整理 AI 应用系统设计高频面试题，覆盖生产级 AI 应用架构、模型网关、Prompt 管理、RAG、Memory、Tool Calling、可观测、评测、安全合规、实时语音 Agent 等核心考点，并附对应参考文章。",
+      "title": "AI 系统设计面试题总结 | JavaGuide 面试突击版"
+    },
+    "/ai/interview-questions/java-ai-framework-interview-questions.html": {
+      "description": "Spring AI 为什么会在一次问答中检索两次？LangChain4j 如何把接口方法变成模型请求？Spring AI Alibaba 两个节点写同一字段时怎么合并？通过售后客服的 Java 代码、执行顺序图和调用记录复习框架原理。",
+      "title": "Java AI 框架面试题（Spring AI、LangChain4j 与 Spring AI Alibaba） | JavaGuide 面试突击版"
+    },
+    "/ai/interview-questions/llm-interview-questions.html": {
+      "description": "系统整理大模型/LLM 高频面试题，覆盖 Token、上下文窗口、采样参数、API 调用、流式输出、结构化输出、Function Calling、LLM-as-Judge、AI 应用评测等核心考点，并附对应参考文章。",
+      "title": "大模型面试题总结 | JavaGuide 面试突击版"
+    },
+    "/ai/interview-questions/rag-interview-questions.html": {
+      "description": "系统整理 RAG 高频面试题，覆盖 RAG 基础、Embedding、向量数据库、Chunk 策略、文档处理、Hybrid Search、Query Rewrite、Rerank、GraphRAG、知识库更新与 RAG 评测等核心考点，并附对应参考文章。",
+      "title": "RAG 面试题总结 | JavaGuide 面试突击版"
+    },
+    "/go/go-backend-questions.html": {
+      "description": "精选 8 道 Go 并发与后端开发面试题。用双副本询价、图片处理和店铺接单开关练习 Context 取消、goroutine 泄漏、并发控制、Gin 中间件、连接池和 GORM 更新。",
+      "title": "Go 并发与后端开发面试题：Context、goroutine、Gin 与数据库 | JavaGuide 面试突击版"
+    },
+    "/go/go-basic-questions.html": {
+      "description": "精选 8 道 Go 基础与运行时面试题。从切片传参、append 覆盖和并发写 map，讲到 nil 接口、GMP 调度、逃逸分析与垃圾回收，附代码和配图。",
+      "title": "Go 基础与运行时面试题：切片、map、接口、GMP 与 GC | JavaGuide 面试突击版"
+    },
+    "/python/python-backend-questions.html": {
+      "description": "精选 9 道 Python 并发与后端开发面试题。用同步 SDK、批量请求和文件下载案例讲解 GIL、asyncio、并发限制、超时取消、FastAPI 请求处理与 SQLAlchemy 连接池。",
+      "title": "Python 并发与后端开发面试题：GIL、asyncio、FastAPI 与连接池 | JavaGuide 面试突击版"
+    },
+    "/python/python-basic-questions.html": {
+      "description": "精选 7 道 Python 基础与运行时面试题。结合客服聊天记录混用和权限缓存占用内存的案例，复习浅拷贝、装饰器、生成器、引用计数与循环垃圾回收。",
+      "title": "Python 基础与运行时面试题：对象、装饰器、生成器与内存管理 | JavaGuide 面试突击版"
+    }
+  }
 }

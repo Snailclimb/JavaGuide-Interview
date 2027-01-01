@@ -563,11 +563,7 @@ MySQL 日志常见的面试题有：
 - undo log 如何保证事务的原子性？
 - ……
 
-上述问题的答案可以在[《Java 面试指北》(付费，点击链接领取优惠卷)](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html) 的 **「技术面试题篇」** 中找到。
-
-![《Java 面试指北》技术面试题篇](https://oss.javaguide.cn/javamianshizhibei/technical-interview-questions.png)
-
-文章地址：<https://www.yuque.com/snailclimb/mf2z3k/zr4kfk> （密码获取：<https://t.zsxq.com/avfM0>）。
+想看一条更新语句从写日志到提交的完整过程，可以接着读 [MySQL 三大日志详解](https://javaguide.cn/database/mysql/mysql-logs.html)。
 
 ## ⭐️MySQL 事务
 
@@ -919,12 +915,6 @@ SQL 优化应先以慢查询日志、Performance Schema 等定位真实瓶颈，
 - 优化表结构和字段类型，并在单机优化达到瓶颈后，再评估缓存、读写分离、分库分表等架构方案。
 
 需要注意：出现 `Using filesort`、全表扫描或 Index Merge 不必然代表性能差，走索引也不必然更快，最终要看扫描行数、数据分布、I/O、锁等待和实际耗时。
-
-[《Java 面试指北》(付费)](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html) 的 **「技术面试题篇」** 有一篇文章详细介绍了常见的 SQL 优化手段。
-
-![常见的 SQL 优化手段](https://oss.javaguide.cn/javamianshizhibei/javamianshizhibei-sql-optimization.png)
-
-文章地址：[常见 SQL 优化手段](https://www.yuque.com/snailclimb/mf2z3k/abc2sv)（密码获取：<https://t.zsxq.com/avfM0>）。
 
 ### 如何分析 SQL 的性能？
 

@@ -2,19 +2,19 @@ import { getText } from "@vuepress/helper";
 import { getDirname, path } from "vuepress/utils";
 import { hopeTheme } from "vuepress-theme-hope";
 
+import { interviewSections } from "./interviewTopics.js";
 import navbar from "./navbar.js";
 import sidebar from "./sidebar/index.js";
 
 const __dirname = getDirname(import.meta.url);
 const siteUrl = "https://interview.javaguide.cn";
-const canonicalOverrides = new Map([
-  [
-    "/interview-preparation/pdf-interview-javaguide.html",
-    "https://javaguide.cn/interview-preparation/pdf-interview-javaguide.html",
-  ],
+const mainSitePaths = new Set([
+  "/interview-preparation/pdf-interview-javaguide.html",
+  "/interview-preparation/interview-experience.html",
+  "/interview-preparation/self-test-of-common-interview-questions.html",
 ]);
 const getCanonicalUrl = (page) =>
-  canonicalOverrides.get(page.path) ?? `${siteUrl}${page.path}`;
+  `${mainSitePaths.has(page.path) ? "https://javaguide.cn" : siteUrl}${page.path}`;
 const docsearchAppId = process.env.DOCSEARCH_APP_ID;
 const docsearchApiKey = process.env.DOCSEARCH_API_KEY;
 const docsearchIndexName = process.env.DOCSEARCH_INDEX_NAME;
@@ -152,27 +152,32 @@ const trimDescription = (description) => {
   return `${description.slice(0, MAX_META_DESCRIPTION_LENGTH - 1)}。`;
 };
 
+const coreArticlePaths = interviewSections.flatMap(({ children }) =>
+  children.map((link) => encodeURI(link.replace(/\.md$/, ".html"))),
+);
+
+const editorialDescriptions = new Set([
+  "/",
+  "/home.html",
+  "/intro/faq.html",
+  ...coreArticlePaths.filter((url) => /^\/(go|python|ai)\//.test(url)),
+]);
+
 const buildSeoDescription = (page, app) => {
   const existingDescription = normalizeDescriptionText(
     page.frontmatter.description,
   );
 
-  if (existingDescription.length >= MIN_META_DESCRIPTION_LENGTH)
+  if (
+    existingDescription &&
+    (editorialDescriptions.has(page.path) ||
+      existingDescription.length >= MIN_META_DESCRIPTION_LENGTH)
+  )
     return trimDescription(existingDescription);
-
-  if (page.path === "/")
-    return trimDescription(
-      "JavaGuide 面试突击版是一份面向 Java 后端面试和后端通用面试的快速复习指南，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring、Spring 事务、微服务、消息队列、高性能、计算机基础、分布式、高可用、系统设计、认证授权和 Web 安全等高频考点。",
-    );
-
-  if (page.path === "/home.html")
-    return trimDescription(
-      "JavaGuide 面试突击版首页聚合 Java 后端面试高频知识入口，覆盖 Java 基础、集合、并发、JVM、MySQL、Redis、Spring 事务、微服务、消息队列、高性能、计算机基础、高可用、分布式、系统设计、认证授权和 Web 安全，适合校招社招面试前快速查缺补漏。",
-    );
 
   if (page.path === "/404.html")
     return trimDescription(
-      "JavaGuide 面试突击版页面未找到提示页，帮助读者返回 Java 面试指南、计算机基础、数据库、Redis、分布式、高可用、系统设计和面试准备等核心内容入口。",
+      "JavaGuide 面试突击版页面未找到，请返回面试题目录查看后端开发、编程语言、计算机基础和 AI Agent 面试题。",
     );
 
   const title = normalizeDescriptionText(page.title);
@@ -286,11 +291,10 @@ export default hopeTheme({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "JavaGuide 面试突击版",
-              alternateName: "Java 面试指南",
+              alternateName: "后端与 AI Agent 面试指南",
               url: `${siteUrl}/`,
               inLanguage: "zh-CN",
-              description:
-                "JavaGuide 面试突击版是一份 Java 后端面试和后端通用面试快速复习指南，覆盖 Java、MySQL、Redis、Spring、微服务、消息队列、高性能、计算机基础、分布式、高可用、系统设计、认证授权和 Web 安全等核心考点。",
+              description: page.frontmatter.description,
               publisher: {
                 "@type": "Person",
                 name: "Guide",
@@ -299,7 +303,13 @@ export default hopeTheme({
             }),
           ]);
 
-        if (page.path === "/home.html")
+        if (page.path === "/home.html") {
+          const articleNames = new Map(
+            app.pages.map((article) => [
+              article.path,
+              article.frontmatter.shortTitle || article.title,
+            ]),
+          );
           head.push([
             "script",
             { type: "application/ld+json" },
@@ -307,82 +317,15 @@ export default hopeTheme({
               "@context": "https://schema.org",
               "@type": "ItemList",
               name: "JavaGuide 面试突击版核心内容",
-              itemListElement: [
-                {
-                  "@type": "ListItem",
-                  position: 1,
-                  name: "Java 基础常见面试题总结",
-                  url: `${siteUrl}/java/java-basis.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 2,
-                  name: "Java 集合常见面试题总结",
-                  url: `${siteUrl}/java/java-collection.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 3,
-                  name: "Java 并发常见面试题总结",
-                  url: `${siteUrl}/java/java-concurrent.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 4,
-                  name: "JVM 常见面试题总结",
-                  url: `${siteUrl}/java/java-jvm.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 5,
-                  name: "MySQL 常见面试题总结",
-                  url: `${siteUrl}/database/mysql.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 6,
-                  name: "Redis 常见面试题总结",
-                  url: `${siteUrl}/database/redis.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 7,
-                  name: "Spring 与 Spring Boot 常见面试题总结",
-                  url: `${siteUrl}/system-design/spring.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 8,
-                  name: "分布式系统常见面试题总结",
-                  url: `${siteUrl}/distributed-system/distributed-system.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 9,
-                  name: "消息队列常见面试题总结",
-                  url: `${siteUrl}/high-performance/message-queue-interview-questions.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 10,
-                  name: "高性能系统常见面试题总结",
-                  url: `${siteUrl}/high-performance/high-performance-system-interview-questions.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 11,
-                  name: "高可用系统设计常见面试题总结",
-                  url: `${siteUrl}/high-availability/high-availability-system-interview-questions.html`,
-                },
-                {
-                  "@type": "ListItem",
-                  position: 12,
-                  name: "系统设计与场景题总结",
-                  url: `${siteUrl}/system-design/system-design-and-scenario-questions.html`,
-                },
-              ],
+              itemListElement: coreArticlePaths.map((path, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: articleNames.get(path),
+                url: `${siteUrl}${path}`,
+              })),
             }),
           ]);
+        }
       },
     },
 

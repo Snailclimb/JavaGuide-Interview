@@ -1,6 +1,7 @@
 import { definePhotoSwipeConfig } from "@vuepress/plugin-photo-swipe/client";
 import { defineClientConfig } from "vuepress/client";
-import { h } from "vue";
+import { defineAsyncComponent, h } from "vue";
+import CGuideBanner from "./components/CGuideBanner.vue";
 import LayoutToggle from "./components/LayoutToggle.vue";
 
 // PhotoSwipe 会忽略打开动画期间的关闭请求，快速缩放还可能打断动画。
@@ -13,7 +14,13 @@ const getCurrentLocation = (): string =>
   `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
 export default defineClientConfig({
-  enhance({ router }) {
+  enhance({ app, router }) {
+    app.component("CGuideBanner", CGuideBanner);
+    app.component(
+      "CGuideProjects",
+      defineAsyncComponent(() => import("./components/CGuideProjects.vue")),
+    );
+
     router.onError((error, to) => {
       if (typeof window === "undefined") return;
 

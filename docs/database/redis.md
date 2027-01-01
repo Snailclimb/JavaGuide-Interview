@@ -28,8 +28,6 @@ head:
 - [Redis 内存碎片详解](https://javaguide.cn/database/redis/redis-memory-fragmentation.html)
 - [Redis 常见阻塞原因总结](https://javaguide.cn/database/redis/redis-common-blocking-problems-summary.html)
 
-<!-- @include: @small-advertisement.snippet.md -->
-
 ## Redis 基础
 
 ### 什么是 Redis？
@@ -468,10 +466,6 @@ Redis 中有一个叫做 `Sorted Set`（有序集合）的数据类型经常被�
 相关的一些 Redis 命令：`ZRANGE`（从小到大排序）、`ZREVRANGE`（从大到小排序）、`ZREVRANK`（指定元素排名）。
 
 ![](https://oss.javaguide.cn/github/javaguide/database/redis/2021060714195385.png)
-
-[《Java 面试指北》](https://javaguide.cn/zhuanlan/java-mian-shi-zhi-bei.html) 的「技术面试题篇」就有一篇文章详细介绍如何使用 Sorted Set 来设计制作一个排行榜，感兴趣的小伙伴可以看看。
-
-![](https://oss.javaguide.cn/github/javaguide/database/redis/image-20220719071115140.png)
 
 ### Redis 的有序集合底层为什么要用跳表，而不用平衡树、红黑树或者 B+ 树？
 
@@ -1150,7 +1144,7 @@ Redis 中有一些原生支持批量操作的命令，比如：
 
 > Redis Cluster 并没有使用一致性哈希，采用的是 **哈希槽分区**，每一个键值对都属于一个 **hash slot（哈希槽）**。当客户端发送命令请求的时候，需要先根据 key 通过上面的计算公式找到的对应的哈希槽，然后再查询哈希槽和节点的映射关系，即可找到目标 Redis 节点。
 >
-> 我在 [Redis 集群详解（付费）](https://javaguide.cn/database/redis/redis-cluster.html) 这篇文章中详细介绍了 Redis Cluster 这部分的内容，感兴趣地可以看看。
+> 下文的 [Redis 集群](#redis-集群)会继续讲解槽位迁移时，客户端如何找到目标节点。
 
 #### pipeline
 
@@ -1634,7 +1628,7 @@ Bloom Filter 会使用一个较大的 bit 数组来保存所有的数据，数�
 
 **针对 Redis 服务不可用的情况**：
 
-1. **Redis 集群**：采用 Redis 集群，避免单机出现问题整个缓存服务都没办法使用。Redis Cluster 和 Redis Sentinel 是两种最常用的 Redis 集群实现方案，详细介绍可以参考：[Redis 集群详解(付费)](https://javaguide.cn/database/redis/redis-cluster.html)。
+1. **Redis 集群**：避免单机故障导致整个缓存服务不可用。关于 Redis Sentinel 和 Redis Cluster 的区别，可以看下文的 [Redis 集群](#redis-集群)。
 2. **多级缓存**：设置多级缓存，例如本地缓存+Redis 缓存的二级缓存组合，当 Redis 缓存出现问题时，还可以从本地缓存中获取到部分数据。
 
 **针对大量缓存同时失效的情况**：
@@ -1733,7 +1727,7 @@ Redis Cluster 把键空间划分为 16384 个 hash slot，而不是直接对节�
 6. Redis Cluster 扩容缩容期间可以提供服务吗？
 7. Redis Cluster 中的节点是怎么进行通信的？
 
-**参考答案**：[Redis 集群详解（付费）](https://javaguide.cn/database/redis/redis-cluster.html)。
+自测时，可以先画一张主从架构图，讲清楚[哨兵如何判断主节点下线](#sentinel-的主观下线和客观下线有什么区别)，再用一个具体的 key 说明客户端如何找到对应的节点。
 
 ## Redis 使用规范
 

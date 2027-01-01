@@ -1,7 +1,11 @@
 ---
 title: JavaGuide 后端面试 PDF 资料已迁移
 description: JavaGuide 后端面试 PDF 资料页面已迁移至主站，请访问最新页面获取持续更新的后端面试资料。
+article: false
+index: false
+timeline: false
 sitemap: false
+feed: false
 seo: false
 head:
   - - meta
